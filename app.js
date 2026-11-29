@@ -57,6 +57,7 @@
   function renderCheck() {
     const { length, bits } = Gen.estimateBits($("check-input").value);
     const label = length ? Gen.strengthLabel(bits) : "";
+    $("check-large").disabled = !length;
     $("check-label").textContent = label;
     $("check-bits").textContent = length
       ? "· about " + Math.round(bits) + " bits of entropy · " + length + (length === 1 ? " character" : " characters")
@@ -229,13 +230,13 @@
     if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName)) return;
     if (e.key === "n" || e.key === "N") { render(); if (opts.autoCopy) copy(); }
     else if (e.key === "c" || e.key === "C") copy();
-    else if (e.key === "l" || e.key === "L") showLarge();
+    else if (e.key === "l" || e.key === "L") showLarge($("password").textContent);
   });
 
   // One numbered tile per character, for reading a password while typing it elsewhere.
-  function showLarge() {
+  function showLarge(text) {
     const span = (cls, text) => Object.assign(document.createElement("span"), { className: cls, textContent: text });
-    const chars = Array.from($("password").textContent);
+    const chars = Array.from(text);
     $("large-chars").replaceChildren(...chars.map((c, i) => {
       const li = document.createElement("li");
       li.className = /\p{L}/u.test(c) ? "letter" : /\d/.test(c) ? "number" : "symbol";
@@ -244,7 +245,7 @@
       li.append(char, span("pos", String(i + 1)));
       return li;
     }));
-    $("large-length").textContent = chars.length + " characters";
+    $("large-length").textContent = chars.length + (chars.length === 1 ? " character" : " characters");
     $("large").showModal();
     keepAwake();
   }
@@ -265,7 +266,8 @@
   }
   // The browser drops the lock when the page is hidden; take it again on return.
   document.addEventListener("visibilitychange", keepAwake);
-  $("large-open").addEventListener("click", showLarge);
+  $("large-open").addEventListener("click", () => showLarge($("password").textContent));
+  $("check-large").addEventListener("click", () => showLarge($("check-input").value));
   $("large-close").addEventListener("click", () => $("large").close());
   // Leave no second copy of the password in the page once the view is closed.
   $("large").addEventListener("close", () => {

@@ -142,6 +142,7 @@
       <summary>Check a password</summary>
       <input id="check-input" type="password" class="check-input" placeholder="Paste an existing password" aria-label="Password to check" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
       <label class="check-show"><input id="check-show" type="checkbox" role="switch" class="switch"> Show password</label>
+      <button id="check-large" type="button" class="secondary small" aria-haspopup="dialog" disabled>Large type</button>
       <div class="strength" aria-live="polite">
         <div class="bar" role="presentation"><div id="check-bar-fill"></div></div>
         <div class="strength-text"><strong id="check-label"></strong> <span id="check-bits"></span></div>
@@ -151,7 +152,7 @@
 
     <details id="about" class="about">
       <summary>About</summary>
-      <p><strong>wordpass</strong> v1.10.0 · <time datetime="2026-11-29T10:48:50-05:00">2026-11-29 10:48 EST</time></p>
+      <p><strong>wordpass</strong> v1.11.0 · <time datetime="2026-11-29T10:51:18-05:00">2026-11-29 10:51 EST</time></p>
       <p>Nothing leaves your browser. Passwords are made with <code>crypto.getRandomValues</code>, are never stored, and the app works offline once loaded. On iPhone or iPad, use Share → Add to Home Screen to install it.</p>
       <p>Presets are saved only on this device. Apple has no public link for opening Passwords. To get an “Open Passwords app” link, create a Shortcut named <code>Open Passwords</code> with the Open App action, then tap Enable below.</p>
       <p><button id="enable-open" type="button" class="secondary small">Enable Open Passwords link</button></p>

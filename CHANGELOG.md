@@ -5,6 +5,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and th
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-11-29
+### Added
+- Large type view for a pasted password: a button in "Check a password" shows each character large with its position number, even while the field is masked.
+
 ## [1.10.0] - 2026-11-29
 ### Added
 - Large type view (button, or L key): shows each character large with its position number. Numbers and symbols are colored, and spaces are marked.

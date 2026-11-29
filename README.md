@@ -19,7 +19,7 @@ See [plan.md](plan.md) for the design and [CHANGELOG.md](CHANGELOG.md) for relea
 - Strength meter based on entropy in bits
 - One-click copy
 - Large type view: each character shown big with its position number, for typing into another machine
-- Check an existing password: character count and an upper-bound entropy estimate
+- Check an existing password: character count, an upper-bound entropy estimate, and Large type view
 - 100% client-side: nothing is sent, stored, or logged
 
 ## How it works
@@ -48,7 +48,7 @@ python3 -m http.server 8000
 ```sh
 node test.js                          # original checks
 node --test test/unit.test.js         # 25 unit tests
-node --test test/integration.test.js  # 36 browser tests
+node --test test/integration.test.js  # 37 browser tests
 ```
 
 The browser tests need Node 22 or later and Chromium or Google Chrome (set `CHROME_PATH` if it isn't found). They use no dependencies and don't touch your system clipboard.

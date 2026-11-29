@@ -337,6 +337,21 @@ describe("wordpass in the browser", { timeout: 120000 }, () => {
     assert.strictEqual(await p.evaluate(`document.getElementById("check-input").value + document.getElementById("check-bits").textContent`), "");
   });
 
+  test("Large type shows a pasted password and is cleared on close", async () => {
+    const p = await open();
+    const disabled = () => p.evaluate(`document.getElementById("check-large").disabled`);
+    assert.strictEqual(await disabled(), true);
+    await p.evaluate(`document.getElementById("check").open = true`);
+    await p.set("check-input", "Tr0ub4dor&3", "input");
+    assert.strictEqual(await disabled(), false);
+    await p.click("check-large");
+    assert.strictEqual(await p.evaluate(`Array.from(document.querySelectorAll("#large-chars .char"), (e) => e.textContent).join("")`), "Tr0ub4dor&3");
+    assert.strictEqual(await p.text("large-length"), "11 characters");
+    await p.click("large-close");
+    await p.waitFor(`!document.getElementById("large").open && !document.querySelector("#large-chars li")`);
+    assert.deepStrictEqual(p.errors, []);
+  });
+
   test("leaving the page clears the checked password", async () => {
     const p = await open();
     await p.set("check-input", "hunter2", "input");
