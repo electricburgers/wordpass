@@ -75,8 +75,7 @@ wordpass/
   app.js        # UI + generator
   words.js      # EFF large wordlist
   README.md
-  CHANGELOG.md
-  plan.md
+  docs/         # plan.md, ios-plan.md, CHANGELOG.md
   LICENSE       # MIT
   .nojekyll
 ```

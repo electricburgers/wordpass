@@ -4,7 +4,7 @@ A simple, private, 1Password-style passphrase generator. It builds passwords fro
 
 **Live:** https://electricburgers.github.io/wordpass/
 
-See [plan.md](plan.md) for the design and [CHANGELOG.md](CHANGELOG.md) for releases.
+See [docs/plan.md](docs/plan.md) for the web design, [docs/ios-plan.md](docs/ios-plan.md) for the planned SwiftUI app, and [docs/CHANGELOG.md](docs/CHANGELOG.md) for releases.
 
 ## Features
 

@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Changed
+- Moved `plan.md` and `CHANGELOG.md` into `docs/`.
+
+### Added
+- `docs/ios-plan.md`: a plan for a SwiftUI version for iPhone, iPad and Mac.
 
 ## [1.18.0] - 2026-11-29
 ### Added
