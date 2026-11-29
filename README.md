@@ -19,7 +19,7 @@ See [plan.md](plan.md) for the design and [CHANGELOG.md](CHANGELOG.md) for relea
 - Strength meter based on entropy in bits
 - One-click copy
 - Large type view: each character shown big with its position number, for typing into another machine
-- Check an existing password: character count, an upper-bound entropy estimate, and Large type view
+- Check an existing password: character count, an upper-bound entropy estimate, a length-only estimate with cost to crack, and Large type view
 - 100% client-side: nothing is sent, stored, or logged
 
 ## How it works
@@ -35,6 +35,8 @@ bits = words * log2(7776)
 
 For example, 4 words is about 51.7 bits, and 6 words is about 77.5 bits. Strength assumes an attacker knows the method and the word list.
 
+The cost to crack is the average GPU rental to search half of the 2^bits possibilities against a stolen hash: one RTX 5090 at $0.60 an hour (November 2026), with NTLM as the fast hash (340 billion guesses a second) and bcrypt cost 10 as the slow one (about 9,500). "Check a password" also shows a length-only figure, length * log2(26), as if every character were a random lowercase letter. It overrates words and patterns.
+
 ## Run locally
 
 No build step. Open `index.html` in a browser, or serve the folder:
@@ -47,8 +49,8 @@ python3 -m http.server 8000
 
 ```sh
 node test.js                          # original checks
-node --test test/unit.test.js         # 25 unit tests
-node --test test/integration.test.js  # 38 browser tests
+node --test test/unit.test.js         # 27 unit tests
+node --test test/integration.test.js  # 39 browser tests
 ```
 
 The browser tests need Node 22 or later and Chromium or Google Chrome (set `CHROME_PATH` if it isn't found). They use no dependencies and don't touch your system clipboard.

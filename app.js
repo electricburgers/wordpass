@@ -54,6 +54,11 @@
     fill.style.background = "var(" + colors[label] + ")";
   }
 
+  function costText(bits) {
+    const { fast, slow } = Gen.crackCost(bits);
+    return "fast hash " + Gen.formatCost(fast) + " · slow hash " + Gen.formatCost(slow);
+  }
+
   function renderCheck() {
     const { length, bits } = Gen.estimateBits($("check-input").value);
     const label = length ? Gen.strengthLabel(bits) : "";
@@ -63,6 +68,12 @@
       ? "· about " + Math.round(bits) + " bits of entropy · " + length + (length === 1 ? " character" : " characters")
       : "";
     showStrength($("check-bar-fill"), bits, label || "Weak");
+    const byLength = Gen.lengthBits(length);
+    const lengthLabel = length ? Gen.strengthLabel(byLength) : "";
+    $("check-len-label").textContent = lengthLabel;
+    $("check-len-bits").textContent = length ? "· about " + Math.round(byLength) + " bits by length" : "";
+    $("check-cost").textContent = length ? "Average cost to crack: " + costText(byLength) : "";
+    showStrength($("check-len-fill"), byLength, lengthLabel || "Weak");
   }
 
   // Offer a line break after each separator, so words split only if one can't fit.
@@ -83,6 +94,7 @@
     $("strength-label").textContent = label;
     $("strength-bits").textContent = "· " + Math.round(bits) + " bits of entropy · " + $("password").textContent.length + " characters";
     showStrength($("bar-fill"), bits, label);
+    $("cost").textContent = "Average cost to crack: " + costText(bits);
   }
 
   function syncControls() {

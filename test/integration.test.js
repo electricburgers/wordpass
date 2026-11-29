@@ -337,6 +337,20 @@ describe("wordpass in the browser", { timeout: 120000 }, () => {
     assert.strictEqual(await p.evaluate(`document.getElementById("check-input").value + document.getElementById("check-bits").textContent`), "");
   });
 
+  test("cost to crack uses entropy for passphrases and length for checked passwords", async () => {
+    const p = await open();
+    assert.match(await p.text("cost"), /^Average cost to crack: fast hash .+ · slow hash .+$/);
+    await p.evaluate(`document.getElementById("check").open = true`);
+    await p.set("check-input", "abcdefgh", "input");
+    assert.strictEqual(await p.text("check-len-bits"), "· about 38 bits by length");
+    assert.strictEqual(await p.text("check-cost"), "Average cost to crack: fast hash under 1¢ · slow hash $1.8 thousand");
+    // Same length, more character types: the length-only figures must not change.
+    await p.set("check-input", "Tr0ub4&3", "input");
+    assert.strictEqual(await p.text("check-len-bits"), "· about 38 bits by length");
+    await p.click("check-clear");
+    assert.strictEqual(await p.evaluate(`["check-len-label", "check-len-bits", "check-cost"].map((id) => document.getElementById(id).textContent).join("")`), "");
+  });
+
   test("Clear empties the checked password, masks it, and keeps focus on the field", async () => {
     const p = await open();
     const state = () => p.evaluate(`(() => { const $ = (id) => document.getElementById(id); return [$("check-input").value, $("check-input").type, $("check-bits").textContent, $("check-clear").disabled, $("check-large").disabled]; })()`);

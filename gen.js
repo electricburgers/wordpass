@@ -122,7 +122,31 @@
     return { length, bits: length ? length * Math.log2(pool) : 0 };
   }
 
-  const api = { buildList, SYMBOLS, filterWords, randInt, generate, entropyBits, estimateBits, strengthLabel };
+  // Rough rental cost to crack, as of November 2026. One RTX 5090 at $0.60/hour:
+  // fast hash is NTLM (hashcat benchmark); slow hash is bcrypt cost 10, scaled
+  // from the cost 5 benchmark.
+  const FAST_RATE = 340e9, SLOW_RATE = 9500, GPU_HOUR = 0.6; // guesses/second, dollars
+
+  // Average case: the password turns up halfway through all 2^bits guesses.
+  function crackCost(bits) {
+    const dollars = (rate) => (Math.pow(2, bits - 1) / rate / 3600) * GPU_HOUR;
+    return { fast: dollars(FAST_RATE), slow: dollars(SLOW_RATE) };
+  }
+
+  function formatCost(d) {
+    if (d < 0.01) return "under 1¢";
+    if (d >= 1e15) return "over $1,000 trillion";
+    if (d < 10) return "$" + d.toFixed(2);
+    // Round first, so that 999,999 reads "$1 million" rather than "$1,000 thousand".
+    const r = Number(d.toPrecision(2));
+    const [size, name] = [[1e12, " trillion"], [1e9, " billion"], [1e6, " million"], [1e3, " thousand"]].find(([s]) => r >= s) || [1, ""];
+    return "$" + Number((r / size).toPrecision(2)).toLocaleString("en-US") + name;
+  }
+
+  // Cautious character set for the length-only estimate: lowercase letters.
+  const lengthBits = (length) => length * Math.log2(26);
+
+  const api = { crackCost, formatCost, lengthBits, buildList, SYMBOLS, filterWords, randInt, generate, entropyBits, estimateBits, strengthLabel };
   if (typeof module !== "undefined") module.exports = api;
   else root.Gen = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -40,6 +40,7 @@
     <div class="strength" aria-live="polite">
       <div class="bar" role="presentation"><div id="bar-fill"></div></div>
       <div class="strength-text"><strong id="strength-label"></strong> <span id="strength-bits"></span></div>
+      <div id="cost" class="cost"></div>
     </div>
     <p class="hint kbd-hint">Shortcuts: <kbd>N</kbd> new · <kbd>C</kbd> copy · <kbd>L</kbd> large type</p>
     <a id="open-passwords" class="open-link" href="shortcuts://run-shortcut?name=Open%20Passwords" hidden>Open Passwords app ↗</a>
@@ -147,14 +148,25 @@
         <div class="bar" role="presentation"><div id="check-bar-fill"></div></div>
         <div class="strength-text"><strong id="check-label"></strong> <span id="check-bits"></span></div>
       </div>
-      <p>Entropy is an upper-bound estimate based on length and character types, assuming every character was chosen at random. Words, names, dates, and patterns make a password much weaker than shown, so this can't be compared with the score for generated passphrases. What you paste is not saved or sent anywhere.</p>
+      <div class="strength" aria-live="polite">
+        <div class="len-title">Length only, if every character were random (lowercase letters)</div>
+        <div class="bar" role="presentation"><div id="check-len-fill"></div></div>
+        <div class="strength-text"><strong id="check-len-label"></strong> <span id="check-len-bits"></span></div>
+        <div id="check-cost" class="cost"></div>
+      </div>
+      <p>Entropy is an upper-bound estimate based on length and character types, assuming every character was chosen at random. Words, names, dates, and patterns make a password much weaker than shown, so this can't be compared with the score for generated passphrases. The length bar ignores which character types you used. Its cost is far too high for words or patterns, and stolen or reused passwords can fall almost at once. What you paste is not saved or sent anywhere.</p>
     </details>
 
     <details id="about" class="about">
       <summary>About</summary>
       <p><strong>wordpass</strong> – Random-word passphrase generator</p>
-      <p>v1.14.0 · <time datetime="2026-11-29T11:02:06-05:00">2026-11-29 11:02 EST</time></p>
+      <p>v1.15.0 · <time datetime="2026-11-29T11:07:15-05:00">2026-11-29 11:07 EST</time></p>
       <h2>What's new</h2>
+      <h3>v1.15.0</h3>
+      <ul>
+        <li>Estimated cost to crack, for generated passphrases and checked passwords.</li>
+        <li>A length-only bar in “Check a password”.</li>
+      </ul>
       <h3>v1.14.0</h3>
       <ul>
         <li>A Clear button in “Check a password” empties the field.</li>
@@ -163,14 +175,10 @@
       <ul>
         <li>Added this “What's new” list to About.</li>
       </ul>
-      <h3>v1.12.0</h3>
-      <ul>
-        <li>The app name and subtitle moved from the top of the page into About.</li>
-        <li>Presets, including Save, Export and Import, moved below the other settings.</li>
-      </ul>
       <p>Nothing leaves your browser. Passwords are made with <code>crypto.getRandomValues</code>, are never stored, and the app works offline once loaded. On iPhone or iPad, use Share → Add to Home Screen to install it.</p>
       <p>Presets are saved only on this device. Apple has no public link for opening Passwords. To get an “Open Passwords app” link, create a Shortcut named <code>Open Passwords</code> with the Open App action, then tap Enable below.</p>
       <p><button id="enable-open" type="button" class="secondary small">Enable Open Passwords link</button></p>
+      <p>Cost to crack is a rough average for renting RTX 5090 GPUs at $0.60 an hour (November 2026), to guess a stolen hash offline. Fast hash means NTLM, at 340 billion guesses per second per GPU. Slow hash means bcrypt at cost 10, at about 9,500. Generated passphrases are priced from their entropy, assuming the attacker knows your settings and word list.</p>
       <ul>
         <li>Words: <a href="https://www.eff.org/deeplinks/2016/07/new-wordlists-random-passphrases">EFF Large and Short Wordlists</a> (CC BY 3.0 US), plus a Filipino list of food and everyday words</li>
         <li>Font (SIL OFL 1.1, bundled): <a href="https://rsms.me/inter/">Inter</a></li>

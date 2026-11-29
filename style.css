@@ -42,9 +42,11 @@ button:active { filter: brightness(.85); transform: scale(.97); }
 button:focus-visible, input:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 50%, transparent); outline-offset: 2px; }
 .strength { margin: 1rem 0 1.25rem; }
 .bar { height: 8px; background: var(--track); border-radius: 99px; overflow: hidden; }
-#bar-fill, #check-bar-fill { height: 100%; width: 0; background: var(--weak); transition: width .2s, background .2s; }
+#bar-fill, #check-bar-fill, #check-len-fill { height: 100%; width: 0; background: var(--weak); transition: width .2s, background .2s; }
 .strength-text { margin-top: .35rem; font-size: .9rem; }
 .strength-text span { color: var(--muted); }
+.cost { font-size: .85rem; color: var(--muted); }
+.len-title { margin-bottom: .35rem; font-size: .85rem; }
 .controls { display: grid; gap: .25rem; }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .7rem 0; border: 0; border-top: 1px solid var(--border); margin: 0; }
 legend { float: left; padding: 0; }
@@ -117,7 +119,7 @@ kbd { font: .85em ui-monospace, Menlo, monospace; border: 1px solid var(--border
 .kbd-hint { display: none; margin: .75rem 0 0; }
 .about button { margin-top: .25rem; }
 @media (hover: hover) and (pointer: fine) { .kbd-hint { display: block; } }
-@media (prefers-reduced-motion: reduce) { #bar-fill { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #bar-fill, #check-bar-fill, #check-len-fill { transition: none; } }
 
 /* Touch targets: at least 44px on coarse pointers */
 @media (pointer: coarse) {

@@ -5,6 +5,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and th
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-11-29
+### Added
+- Estimated average cost to crack, with a fast hash (NTLM) and a slow hash (bcrypt cost 10), using November 2026 GPU speeds and rental prices. Generated passphrases are priced from their entropy.
+- "Check a password" has a second, length-only bar that assumes random lowercase letters, with its own cost to crack.
+
+### Changed
+- About's "What's new" list shows versions 1.15.0, 1.14.0 and 1.13.0.
+
 ## [1.14.0] - 2026-11-29
 ### Added
 - A Clear button in "Check a password" empties the field and masks it again.

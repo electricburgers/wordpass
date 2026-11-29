@@ -145,3 +145,15 @@ test("every list holds only unique lowercase words, with no markup or spaces", (
     assert.strictEqual(new Set(list).size, list.length);
   }
 });
+
+test("crackCost is the average GPU rental to search half of 2^bits", () => {
+  const { fast, slow } = G.crackCost(70);
+  near(fast / ((2 ** 69 / 340e9 / 3600) * 0.6), 1);
+  near(slow / fast / (340e9 / 9500), 1);
+  near(G.lengthBits(8), 8 * Math.log2(26));
+});
+
+test("formatCost reads naturally from fractions of a cent to huge sums", () => {
+  const cases = [[0.001, "under 1¢"], [1.625, "$1.63"], [23.4, "$23"], [999.9, "$1 thousand"], [1829, "$1.8 thousand"], [999999, "$1 million"], [1.04e13, "$10 trillion"], [1e15, "over $1,000 trillion"], [Infinity, "over $1,000 trillion"]];
+  for (const [d, text] of cases) assert.strictEqual(G.formatCost(d), text);
+});
