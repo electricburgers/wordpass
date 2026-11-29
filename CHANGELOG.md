@@ -5,6 +5,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and th
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-11-29
+### Added
+- About has a "What's new" list covering versions 1.12.0, 1.11.1 and 1.11.0.
+
 ## [1.12.0] - 2026-11-29
 ### Changed
 - The app name and subtitle are no longer shown at the top of the page; they're in About.

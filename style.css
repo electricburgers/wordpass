@@ -95,6 +95,8 @@ select:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
 .about summary { cursor: pointer; font-weight: 600; color: var(--text); }
 .about a { color: var(--accent); }
 .about ul { padding-left: 1.1rem; }
+.about h2, .about h3 { margin: .75rem 0 0; font-size: 1em; color: var(--text); }
+.about h3 + ul { margin: .25rem 0 0; }
 .about code { font-family: ui-monospace, monospace; font-size: .85em; }
 @supports (padding: max(0px)) { body { padding-bottom: max(1rem, env(safe-area-inset-bottom)); } }
 
