@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types wordpass">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>wordpass – random passphrase generator</title>
   <meta name="description" content="Generate strong, memorable passphrases from random English words. Runs entirely in your browser.">
@@ -142,7 +144,7 @@
 
     <details id="about" class="about">
       <summary>About</summary>
-      <p><strong>wordpass</strong> v1.8.0 · <time datetime="2026-11-29T10:25:43-05:00">2026-11-29 10:25 EST</time></p>
+      <p><strong>wordpass</strong> v1.9.0 · <time datetime="2026-11-29T10:35:48-05:00">2026-11-29 10:35 EST</time></p>
       <p>Nothing leaves your browser. Passwords are made with <code>crypto.getRandomValues</code>, are never stored, and the app works offline once loaded. On iPhone or iPad, use Share → Add to Home Screen to install it.</p>
       <p>Presets are saved only on this device. Apple has no public link for opening Passwords. To get an “Open Passwords app” link, create a Shortcut named <code>Open Passwords</code> with the Open App action, then tap Enable below.</p>
       <p><button id="enable-open" type="button" class="secondary small">Enable Open Passwords link</button></p>

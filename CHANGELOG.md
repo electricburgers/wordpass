@@ -5,6 +5,26 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and th
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-11-29
+### Security
+- Added a Content Security Policy (same-origin assets only, no network connections from the page, Trusted Types) and a `no-referrer` policy.
+- The app refuses to run inside a frame (clickjacking defense).
+- The service worker now deletes and reads only wordpass caches. Before, it could delete other apps' caches on the same origin, or serve files from them.
+- A failed copy is no longer reported as "Copied".
+- `?copy=1` copies only in the installed app, so an ordinary link can't overwrite the clipboard.
+- The checked password is also cleared when you leave the page.
+- Imports are limited to a total of 100 saved presets.
+
+### Fixed
+- Fractional word or caps counts in stored or imported options no longer make the password disagree with its entropy score.
+- The generator throws an error on an empty word list instead of returning a blank password.
+- The app still starts when browser storage is blocked.
+- The `?copy=1` shortcut now opens offline.
+- An unexpected word-list name now falls back to the default list.
+
+### Added
+- 25 unit tests and 25 browser integration tests (`test/`), with no dependencies.
+
 ## [1.8.0] - 2026-11-29
 ### Added
 - "Check a password" section: paste an existing password to see its character count, estimated entropy, and strength. The estimate is an upper bound based on length and character types. The input is masked by default, is never saved, and is cleared when the section is closed.

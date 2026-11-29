@@ -1,5 +1,13 @@
 (function () {
+  // A <meta> CSP can't set frame-ancestors and GitHub Pages can't send headers,
+  // so refuse to run in a frame (clickjacking defense).
+  if (window.top !== window.self) {
+    document.body.textContent = "wordpass doesn't run inside a frame. Open it directly.";
+    return;
+  }
+
   const $ = (id) => document.getElementById(id);
+  const MAX_PRESETS = 100;
   const KEY = "wordpass:options";
   const PKEY = "wordpass:presets";
   const OPEN_KEY = "wordpass:openPasswords";
@@ -15,12 +23,12 @@
   // Coerce untrusted input (localStorage) into a valid options object.
   function sanitize(o) {
     o = Object.assign({}, defaults, o || {});
-    const count = Math.min(15, Math.max(3, Number(o.count) || 4));
+    const count = Math.min(15, Math.max(3, Math.trunc(Number(o.count)) || 4));
     return {
       count,
       separator: SEPS.includes(o.separator) ? o.separator : "period",
       trailingDigit: !!o.trailingDigit,
-      capsCount: Math.min(count, Math.max(0, Number(o.capsCount) || 0)),
+      capsCount: Math.min(count, Math.max(0, Math.trunc(Number(o.capsCount)) || 0)),
       maxLen: [0, 5, 6, 7, 8].includes(Number(o.maxLen)) ? Number(o.maxLen) : 0,
       autoCopy: !!o.autoCopy,
       list: LISTS.includes(o.list) ? o.list : "large",
@@ -156,7 +164,9 @@
       let n = 0;
       for (const k of Object.keys(src)) {
         if (typeof src[k] !== "object" || !src[k] || !k.trim()) continue;
-        presets[k.trim().slice(0, 30)] = sanitize(src[k]);
+        const name = k.trim().slice(0, 30);
+        if (!(name in presets) && Object.keys(presets).length >= MAX_PRESETS) continue;
+        presets[name] = sanitize(src[k]);
         n++;
       }
       write(PKEY, presets);
@@ -167,15 +177,18 @@
 
   // Apple offers no public URL scheme for Passwords.app, so the link runs a
   // user-made Shortcut named "Open Passwords" (works on macOS, iOS, iPadOS).
-  function syncOpen() { $("open-passwords").hidden = localStorage.getItem(OPEN_KEY) !== "1"; }
+  let openEnabled = false;
+  try { openEnabled = localStorage.getItem(OPEN_KEY) === "1"; } catch (e) {}
+  function syncOpen() {
+    $("open-passwords").hidden = !openEnabled;
+    $("enable-open").textContent = openEnabled ? "Disable Open Passwords link" : "Enable Open Passwords link";
+  }
   $("enable-open").addEventListener("click", () => {
-    const on = localStorage.getItem(OPEN_KEY) === "1";
-    try { localStorage.setItem(OPEN_KEY, on ? "0" : "1"); } catch (e) {}
-    $("enable-open").textContent = on ? "Enable Open Passwords link" : "Disable Open Passwords link";
+    openEnabled = !openEnabled;
+    try { localStorage.setItem(OPEN_KEY, openEnabled ? "1" : "0"); } catch (e) {}
     syncOpen();
   });
   $("open-passwords").addEventListener("click", () => { copy(); });
-  if (localStorage.getItem(OPEN_KEY) === "1") $("enable-open").textContent = "Disable Open Passwords link";
   syncOpen();
 
   document.addEventListener("keydown", (e) => {
@@ -195,27 +208,29 @@
 
   $("check-input").addEventListener("input", renderCheck);
   $("check-show").addEventListener("change", (e) => ($("check-input").type = e.target.checked ? "text" : "password"));
-  // Don't keep the pasted password around once the section is closed.
-  $("check").addEventListener("toggle", () => {
-    if ($("check").open) return;
+  // Don't keep the pasted password around once the section is closed or the page is left.
+  function clearCheck() {
     $("check-input").value = "";
     $("check-input").type = "password";
     $("check-show").checked = false;
     renderCheck();
-  });
+  }
+  $("check").addEventListener("toggle", () => { if (!$("check").open) clearCheck(); });
+  window.addEventListener("pagehide", clearCheck);
 
   async function copy() {
     const text = $("password").textContent;
+    let ok = true;
     try {
       await navigator.clipboard.writeText(text);
     } catch (e) {
       const range = document.createRange();
       range.selectNodeContents($("password"));
       const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
-      document.execCommand("copy");
+      ok = document.execCommand("copy");
     }
-    toast("Copied to clipboard");
-    $("copy").textContent = "Copied ✓";
+    toast(ok ? "Copied to clipboard" : "Copy failed. Select and copy manually.");
+    $("copy").textContent = ok ? "Copied ✓" : "Copy failed";
     clearTimeout(copy.t);
     copy.t = setTimeout(() => ($("copy").textContent = "Copy"), 1500);
   }
@@ -237,7 +252,10 @@
       reloading = true;
       location.reload();
     });
-    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((reg) => {
+    const swUrl = window.trustedTypes
+      ? window.trustedTypes.createPolicy("wordpass", { createScriptURL: () => "sw.js" }).createScriptURL("sw.js")
+      : "sw.js";
+    navigator.serviceWorker.register(swUrl, { updateViaCache: "none" }).then((reg) => {
       const check = () => reg.update().catch(() => {});
       document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
     }).catch(() => {});
@@ -246,7 +264,8 @@
   syncControls();
   render();
   // PWA home-screen shortcut (manifest "shortcuts"): ?copy=1 copies a fresh passphrase.
-  if (new URLSearchParams(location.search).get("copy") === "1") {
+  const installed = navigator.standalone === true || !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  if (installed && new URLSearchParams(location.search).get("copy") === "1") {
     copy().then(() => history.replaceState(null, "", location.pathname));
   }
 })();

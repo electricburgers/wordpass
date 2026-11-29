@@ -2,6 +2,8 @@
 (function (root) {
   function randInt(max, rng) {
     // Unbiased integer in [0, max) via rejection sampling on 32-bit values.
+    // Fail loudly on a bad range rather than emit a weak or blank password.
+    if (!Number.isInteger(max) || max < 1 || max > 0x100000000) throw new RangeError("invalid random range: " + max);
     const limit = Math.floor(0x100000000 / max) * max;
     const buf = new Uint32Array(1);
     let x;
@@ -102,7 +104,8 @@
   // Build the pool for a list choice. Combined lists are de-duplicated so the
   // entropy (log2 of pool size) is not overstated.
   function buildList(name, lists) {
-    const parts = { large: ["large"], short1: ["short1"], short2: ["short2"], fil: ["fil"], "large+fil": ["large", "fil"] }[name] || ["large"];
+    const choices = { large: ["large"], short1: ["short1"], short2: ["short2"], fil: ["fil"], "large+fil": ["large", "fil"] };
+    const parts = Object.prototype.hasOwnProperty.call(choices, name) ? choices[name] : choices.large;
     return parts.length === 1 ? lists[parts[0]] : Array.from(new Set([].concat(...parts.map((p) => lists[p]))));
   }
 

@@ -45,8 +45,19 @@ python3 -m http.server 8000
 ## Test
 
 ```sh
-node test.js
+node test.js                          # original checks
+node --test test/unit.test.js         # 25 unit tests
+node --test test/integration.test.js  # 25 browser tests
 ```
+
+The browser tests need Node 22 or later and Chromium or Google Chrome (set `CHROME_PATH` if it isn't found). They use no dependencies and don't touch your system clipboard.
+
+## Security
+
+- A Content Security Policy in `index.html` allows only this app's own files and blocks network connections from the page. The app also refuses to run in a frame.
+- GitHub Pages can't send custom headers, so header-only protections such as CSP `frame-ancestors` aren't available. The frame check is a script-based substitute.
+- Project sites under one `github.io` account share an origin, so any of them can read this app's saved options and presets, or change its caches. Passwords are never saved. A custom domain used only for wordpass would isolate it.
+- Copied passwords stay on the clipboard until something replaces them.
 
 ## Release timestamp
 

@@ -1,5 +1,5 @@
 // Offline cache. Bump CACHE on each release.
-const CACHE = "wordpass-v1.8.0";
+const CACHE = "wordpass-v1.9.0";
 const ASSETS = [
   "./", "index.html", "style.css", "app.js", "gen.js", "words.js", "words-short1.js", "words-short2.js", "words-fil.js", "manifest.webmanifest",
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
@@ -12,13 +12,16 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      // Other apps can share this origin (e.g. user.github.io/*), so only delete our own caches.
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("wordpass-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET") return;
+  if (e.request.method !== "GET" || new URL(e.request.url).origin !== self.location.origin) return;
+  // Navigations ignore the query string so "./?copy=1" also works offline.
+  const options = { ignoreSearch: e.request.mode === "navigate" };
   e.respondWith(
-    caches.match(e.request).then((hit) => hit || fetch(e.request))
+    caches.open(CACHE).then((c) => c.match(e.request, options)).then((hit) => hit || fetch(e.request))
   );
 });
