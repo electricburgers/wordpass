@@ -5,6 +5,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and th
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-11-29
+### Changed
+- The app name and subtitle are no longer shown at the top of the page; they're in About.
+- Presets, including Save, Export and Import, are now below the other settings.
+
 ## [1.11.1] - 2026-11-29
 ### Changed
 - On/off switches look more like iOS: a wider track with a pill-shaped knob that widens while pressed, in blue when on. The off track is a paler gray.

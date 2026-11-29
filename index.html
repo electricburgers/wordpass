@@ -24,10 +24,7 @@
     <button id="mini-regen" type="button" class="secondary" aria-label="Generate new password">↻ New</button>
   </div>
   <main class="card">
-    <header>
-      <h1>wordpass</h1>
-      <p class="sub">Random-word passphrase generator</p>
-    </header>
+    <h1 class="visually-hidden">wordpass</h1>
 
     <div class="layout">
     <section class="result" aria-label="Generated passphrase">
@@ -49,23 +46,6 @@
     </section>
 
     <section class="settings" aria-label="Options">
-    <div class="presets">
-      <label for="preset" class="visually-hidden">Preset</label>
-      <select id="preset"><option value="">Current settings</option></select>
-      <button id="preset-save" type="button" class="secondary small">Save…</button>
-      <button id="preset-del" type="button" class="secondary small danger" hidden>Delete</button>
-    </div>
-    <p class="preset-io">
-      <button id="preset-export" type="button" class="link">Export presets</button> ·
-      <button id="preset-import" type="button" class="link">Import presets</button>
-      <input id="preset-file" type="file" accept="application/json,.json" hidden>
-    </p>
-    <form id="preset-form" class="preset-form" hidden>
-      <input id="preset-name" type="text" maxlength="30" placeholder="Preset name" autocomplete="off" aria-label="Preset name" required>
-      <button type="submit" class="small">Save</button>
-      <button type="button" id="preset-cancel" class="secondary small">Cancel</button>
-    </form>
-
     <div class="controls">
       <div class="row">
         <label for="count">Number of words</label>
@@ -135,6 +115,25 @@
         <input id="autocopy" type="checkbox" role="switch" class="switch">
       </div>
     </div>
+
+    <div class="preset-area">
+    <div class="presets">
+      <label for="preset" class="visually-hidden">Preset</label>
+      <select id="preset"><option value="">Current settings</option></select>
+      <button id="preset-save" type="button" class="secondary small">Save…</button>
+      <button id="preset-del" type="button" class="secondary small danger" hidden>Delete</button>
+    </div>
+    <p class="preset-io">
+      <button id="preset-export" type="button" class="link">Export presets</button> ·
+      <button id="preset-import" type="button" class="link">Import presets</button>
+      <input id="preset-file" type="file" accept="application/json,.json" hidden>
+    </p>
+    <form id="preset-form" class="preset-form" hidden>
+      <input id="preset-name" type="text" maxlength="30" placeholder="Preset name" autocomplete="off" aria-label="Preset name" required>
+      <button type="submit" class="small">Save</button>
+      <button type="button" id="preset-cancel" class="secondary small">Cancel</button>
+    </form>
+    </div>
     </section>
     </div>
 
@@ -152,7 +151,8 @@
 
     <details id="about" class="about">
       <summary>About</summary>
-      <p><strong>wordpass</strong> v1.11.1 · <time datetime="2026-11-29T10:54:40-05:00">2026-11-29 10:54 EST</time></p>
+      <p><strong>wordpass</strong> – Random-word passphrase generator</p>
+      <p>v1.12.0 · <time datetime="2026-11-29T10:59:28-05:00">2026-11-29 10:59 EST</time></p>
       <p>Nothing leaves your browser. Passwords are made with <code>crypto.getRandomValues</code>, are never stored, and the app works offline once loaded. On iPhone or iPad, use Share → Add to Home Screen to install it.</p>
       <p>Presets are saved only on this device. Apple has no public link for opening Passwords. To get an “Open Passwords app” link, create a Shortcut named <code>Open Passwords</code> with the Open App action, then tap Enable below.</p>
       <p><button id="enable-open" type="button" class="secondary small">Enable Open Passwords link</button></p>
