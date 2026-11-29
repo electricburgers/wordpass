@@ -111,6 +111,41 @@ describe("wordpass in the browser", { timeout: 120000 }, () => {
     assert.match(await p.text("strength-bits"), /41 bits/);
   });
 
+  const scheme = (p, value) => p.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value }] });
+  const shown = `[document.documentElement.dataset.theme, getComputedStyle(document.documentElement).colorScheme, getComputedStyle(document.body).backgroundColor]`;
+  const LIGHT = ["light", "light", "rgb(243, 244, 246)"];
+  const DARK = ["dark", "dark", "rgb(11, 15, 23)"];
+  const pick = (p, theme) => p.evaluate(`document.querySelector('input[name="theme"][value="${theme}"]').click()`);
+  const picked = (p) => p.evaluate(`document.querySelector('input[name="theme"]:checked').value`);
+
+  test("the System theme follows the device, including later changes", async () => {
+    const p = await open();
+    assert.strictEqual(await picked(p), "system");
+    for (const [value, expected] of [["dark", DARK], ["light", LIGHT], ["dark", DARK]]) {
+      await scheme(p, value);
+      await p.waitFor(`document.documentElement.dataset.theme === "${value}"`);
+      assert.deepStrictEqual(await p.evaluate(shown), expected);
+    }
+    assert.deepStrictEqual(p.errors, []);
+  });
+
+  test("a chosen theme overrides the device, persists, and keeps the password", async () => {
+    const p = await open();
+    const first = await password(p);
+    for (const [theme, device, expected] of [["dark", "light", DARK], ["light", "dark", LIGHT]]) {
+      await scheme(p, device);
+      await pick(p, theme);
+      assert.deepStrictEqual(await p.evaluate(shown), expected);
+    }
+    assert.strictEqual(await password(p), first);
+    await p.reload();
+    assert.strictEqual(await picked(p), "light");
+    assert.deepStrictEqual(await p.evaluate(shown), LIGHT);
+    await pick(p, "system");
+    assert.deepStrictEqual(await p.evaluate(shown), DARK);
+    assert.deepStrictEqual(p.errors, []);
+  });
+
   test("options survive a reload but passwords are never stored", async () => {
     const p = await open();
     await p.set("count", "6", "input");

@@ -5,6 +5,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and th
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-11-29
+### Added
+- A Theme setting: System (the default, which follows the device), Light or Dark. It's saved on this device and isn't part of presets. Changing it keeps the current password.
+
+### Changed
+- About's "What's new" list shows versions 1.17.0, 1.16.0 and 1.15.0.
+
 ## [1.16.0] - 2026-11-29
 ### Removed
 - The "Easy to read" option. Skipping 0 and 1 lowered the entropy of random digits. Random digits now always use 0-9, and saved settings and presets that had it on are still kept.

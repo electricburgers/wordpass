@@ -16,6 +16,7 @@
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
 </head>
 <body>
   <div id="mini" class="mini" role="region" aria-label="Current passphrase" hidden>
@@ -111,6 +112,15 @@
         <label for="autocopy">Copy automatically on New</label>
         <input id="autocopy" type="checkbox" role="switch" class="switch">
       </div>
+
+      <fieldset class="row">
+        <legend>Theme</legend>
+        <div class="seg">
+          <label><input type="radio" name="theme" value="system" checked><span>System</span></label>
+          <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+          <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+        </div>
+      </fieldset>
     </div>
 
     <div class="preset-area">
@@ -156,8 +166,12 @@
     <details id="about" class="about">
       <summary>About</summary>
       <p><strong>wordpass</strong> – Random-word passphrase generator</p>
-      <p>v1.16.0 · <time datetime="2026-11-29T11:14:38-05:00">2026-11-29 11:14 EST</time></p>
+      <p>v1.17.0 · <time datetime="2026-11-29T11:20:00-05:00">2026-11-29 11:20 EST</time></p>
       <h2>What's new</h2>
+      <h3>v1.17.0</h3>
+      <ul>
+        <li>A Theme setting: System, Light or Dark.</li>
+      </ul>
       <h3>v1.16.0</h3>
       <ul>
         <li>Removed the “Easy to read” option, which made passwords slightly weaker.</li>
@@ -166,10 +180,6 @@
       <ul>
         <li>Estimated cost to crack, for generated passphrases and checked passwords.</li>
         <li>A length-only bar in “Check a password”.</li>
-      </ul>
-      <h3>v1.14.0</h3>
-      <ul>
-        <li>A Clear button in “Check a password” empties the field.</li>
       </ul>
       <p>Nothing leaves your browser. Passwords are made with <code>crypto.getRandomValues</code>, are never stored, and the app works offline once loaded. On iPhone or iPad, use Share → Add to Home Screen to install it.</p>
       <p>Presets are saved only on this device. Apple has no public link for opening Passwords. To get an “Open Passwords app” link, create a Shortcut named <code>Open Passwords</code> with the Open App action, then tap Enable below.</p>
