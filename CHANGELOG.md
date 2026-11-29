@@ -5,6 +5,25 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and th
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-11-29
+### Added
+- Large type view (button, or L key): shows each character large with its position number. Numbers and symbols are colored, and spaces are marked.
+- Large type keeps the screen awake while open, where the browser allows it.
+- On narrow screens, a compact bar with Copy and New appears once the password scrolls out of view.
+- Landscape phones show the password and options side by side.
+
+### Fixed
+- The control you're using stays in place when the password changes length.
+- Long passwords wrap after separators instead of in the middle of words, where they fit.
+- Turning auto-copy on or off no longer replaces the password.
+- Dark mode: higher-contrast buttons and Delete text, and native controls match the theme.
+- Saving presets by hand now has the same 100-preset limit as importing.
+
+### Changed
+- On/off options look like switches. Touch controls are at least 44px tall, and buttons show a pressed state.
+- The preset list is rebuilt only when presets change, not on every setting change.
+- New default settings: 4 words, EFF Large + Filipino list, random-number separators, any word length, 1 ALL CAPS word, a number and a symbol at the end, and copy automatically on New. Easy to read stays off. Saved settings and presets are kept.
+
 ## [1.9.0] - 2026-11-29
 ### Security
 - Added a Content Security Policy (same-origin assets only, no network connections from the page, Trusted Types) and a `no-referrer` policy.

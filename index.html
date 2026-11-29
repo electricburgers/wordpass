@@ -7,6 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>wordpass – random passphrase generator</title>
   <meta name="description" content="Generate strong, memorable passphrases from random English words. Runs entirely in your browser.">
+  <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#2563eb">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -17,6 +18,11 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div id="mini" class="mini" role="region" aria-label="Current passphrase" hidden>
+    <div id="mini-password" class="mini-password" tabindex="0"></div>
+    <button id="mini-copy" type="button">Copy</button>
+    <button id="mini-regen" type="button" class="secondary" aria-label="Generate new password">↻ New</button>
+  </div>
   <main class="card">
     <header>
       <h1>wordpass</h1>
@@ -30,6 +36,7 @@
       <div class="actions">
         <button id="copy" type="button" class="primary">Copy</button>
         <button id="regen" type="button" class="secondary" aria-label="Generate new password">↻ New</button>
+        <button id="large-open" type="button" class="secondary" aria-haspopup="dialog">Large type</button>
       </div>
     </div>
 
@@ -37,7 +44,7 @@
       <div class="bar" role="presentation"><div id="bar-fill"></div></div>
       <div class="strength-text"><strong id="strength-label"></strong> <span id="strength-bits"></span></div>
     </div>
-    <p class="hint kbd-hint">Shortcuts: <kbd>N</kbd> new · <kbd>C</kbd> copy</p>
+    <p class="hint kbd-hint">Shortcuts: <kbd>N</kbd> new · <kbd>C</kbd> copy · <kbd>L</kbd> large type</p>
     <a id="open-passwords" class="open-link" href="shortcuts://run-shortcut?name=Open%20Passwords" hidden>Open Passwords app ↗</a>
     </section>
 
@@ -111,21 +118,21 @@
       </div>
       <div class="row">
         <label for="digit">Add a number at the end</label>
-        <input id="digit" type="checkbox" class="switch">
+        <input id="digit" type="checkbox" role="switch" class="switch">
       </div>
 
       <div class="row">
         <label for="symbol">Add a symbol at the end</label>
-        <input id="symbol" type="checkbox" class="switch">
+        <input id="symbol" type="checkbox" role="switch" class="switch">
       </div>
       <div class="row">
         <label for="easy">Easy to read (no 0 or 1)</label>
-        <input id="easy" type="checkbox" class="switch">
+        <input id="easy" type="checkbox" role="switch" class="switch">
       </div>
 
       <div class="row">
         <label for="autocopy">Copy automatically on New</label>
-        <input id="autocopy" type="checkbox" class="switch">
+        <input id="autocopy" type="checkbox" role="switch" class="switch">
       </div>
     </div>
     </section>
@@ -134,7 +141,7 @@
     <details id="check" class="about check">
       <summary>Check a password</summary>
       <input id="check-input" type="password" class="check-input" placeholder="Paste an existing password" aria-label="Password to check" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-      <label class="check-show"><input id="check-show" type="checkbox" class="switch"> Show password</label>
+      <label class="check-show"><input id="check-show" type="checkbox" role="switch" class="switch"> Show password</label>
       <div class="strength" aria-live="polite">
         <div class="bar" role="presentation"><div id="check-bar-fill"></div></div>
         <div class="strength-text"><strong id="check-label"></strong> <span id="check-bits"></span></div>
@@ -144,7 +151,7 @@
 
     <details id="about" class="about">
       <summary>About</summary>
-      <p><strong>wordpass</strong> v1.9.0 · <time datetime="2026-11-29T10:35:48-05:00">2026-11-29 10:35 EST</time></p>
+      <p><strong>wordpass</strong> v1.10.0 · <time datetime="2026-11-29T10:48:50-05:00">2026-11-29 10:48 EST</time></p>
       <p>Nothing leaves your browser. Passwords are made with <code>crypto.getRandomValues</code>, are never stored, and the app works offline once loaded. On iPhone or iPad, use Share → Add to Home Screen to install it.</p>
       <p>Presets are saved only on this device. Apple has no public link for opening Passwords. To get an “Open Passwords app” link, create a Shortcut named <code>Open Passwords</code> with the Open App action, then tap Enable below.</p>
       <p><button id="enable-open" type="button" class="secondary small">Enable Open Passwords link</button></p>
@@ -155,6 +162,14 @@
       </ul>
     </details>
   </main>
+  <dialog id="large" class="large" aria-labelledby="large-title">
+    <div class="large-head">
+      <h2 id="large-title">Large type</h2>
+      <button id="large-close" type="button" class="secondary">Close</button>
+    </div>
+    <ol id="large-chars" class="large-chars"></ol>
+    <p id="large-length" class="large-length"></p>
+  </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="words.js"></script>
   <script src="words-short1.js"></script>

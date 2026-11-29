@@ -14,9 +14,9 @@
   const LISTS = ["large", "short1", "short2", "fil", "large+fil"];
   const SEPS = ["period", "hyphen", "space", "comma", "semicolon", "numbers"];
   const defaults = {
-    count: 4, separator: "period", trailingDigit: false,
-    capsCount: 0, maxLen: 0, autoCopy: false,
-    list: "large", trailingSymbol: false, easyRead: false,
+    count: 4, separator: "numbers", trailingDigit: true,
+    capsCount: 1, maxLen: 0, autoCopy: true,
+    list: "large+fil", trailingSymbol: true, easyRead: false,
   };
   const colors = { Weak: "--weak", Fair: "--fair", Good: "--good", Strong: "--strong", Excellent: "--excellent" };
 
@@ -26,12 +26,12 @@
     const count = Math.min(15, Math.max(3, Math.trunc(Number(o.count)) || 4));
     return {
       count,
-      separator: SEPS.includes(o.separator) ? o.separator : "period",
+      separator: SEPS.includes(o.separator) ? o.separator : defaults.separator,
       trailingDigit: !!o.trailingDigit,
       capsCount: Math.min(count, Math.max(0, Math.trunc(Number(o.capsCount)) || 0)),
       maxLen: [0, 5, 6, 7, 8].includes(Number(o.maxLen)) ? Number(o.maxLen) : 0,
       autoCopy: !!o.autoCopy,
-      list: LISTS.includes(o.list) ? o.list : "large",
+      list: LISTS.includes(o.list) ? o.list : defaults.list,
       trailingSymbol: !!o.trailingSymbol,
       easyRead: !!o.easyRead,
     };
@@ -64,10 +64,19 @@
     showStrength($("check-bar-fill"), bits, label || "Weak");
   }
 
+  // Offer a line break after each separator, so words split only if one can't fit.
+  // <wbr> adds no characters, so the copied text is unchanged.
+  function showPassword(el, text) {
+    const parts = text.match(/\p{L}*\P{L}|\p{L}+/gu) || [];
+    el.replaceChildren(...parts.flatMap((part) => [part, document.createElement("wbr")]));
+  }
+
   function render() {
     const pool = pools[opts.list] || (pools[opts.list] = Gen.buildList(opts.list, lists));
     list = Gen.filterWords(pool, opts);
-    $("password").textContent = Gen.generate(list, opts);
+    const text = Gen.generate(list, opts);
+    showPassword($("password"), text);
+    showPassword($("mini-password"), text);
     const bits = Gen.entropyBits(list.length, opts);
     const label = Gen.strengthLabel(bits);
     $("strength-label").textContent = label;
@@ -89,7 +98,7 @@
     $("list").value = opts.list;
     $("symbol").checked = opts.trailingSymbol;
     $("easy").checked = opts.easyRead;
-    syncPresets();
+    selectPreset();
   }
 
   function syncPresets() {
@@ -97,30 +106,52 @@
     const names = Object.keys(presets).sort((x, y) => x.localeCompare(y));
     sel.replaceChildren(new Option("Current settings", ""), ...names.map((n) => new Option(n, n)));
     const match = names.find((n) => sameOpts(presets[n], opts)) || "";
-    sel.value = match;
+    selectPreset();
+  }
+
+  function selectPreset() {
+    const match = Object.keys(presets)
+      .filter((n) => sameOpts(presets[n], opts))
+      .sort((x, y) => x.localeCompare(y))[0] || "";
+    $("preset").value = match;
     $("preset-del").hidden = !match;
   }
 
-  function change(patch) {
+  // anchor is the control being used. A longer or shorter password must not move
+  // it out from under the finger, so scroll by however far it shifted.
+  function change(patch, anchor) {
+    // Auto-copy doesn't affect the password, so it alone keeps the current one.
+    const regenerate = Object.keys(patch).some((k) => k !== "autoCopy" && patch[k] !== opts[k]);
+    const top = () => anchor.getBoundingClientRect().top;
+    const before = anchor ? top() : 0;
+    const height = $("password").offsetHeight;
     Object.assign(opts, patch);
     write(KEY, opts);
     syncControls();
+    if (!regenerate) return;
+    $("password").style.minHeight = "";
     render();
+    if (!anchor) return;
+    // The page can't scroll above its top, so hold the height until release instead.
+    const short = before - top() - window.scrollY;
+    if (short > 0.5) $("password").style.minHeight = Math.min(height, $("password").offsetHeight + short) + "px";
+    window.scrollBy({ top: top() - before, behavior: "instant" });
   }
+  for (const id of ["count", "caps"]) $(id).addEventListener("change", () => ($("password").style.minHeight = ""));
 
-  $("count").addEventListener("input", (e) => change({ count: Number(e.target.value) }));
-  $("caps").addEventListener("input", (e) => change({ capsCount: Number(e.target.value) }));
-  $("digit").addEventListener("change", (e) => change({ trailingDigit: e.target.checked }));
-  $("maxlen").addEventListener("change", (e) => change({ maxLen: Number(e.target.value) }));
-  $("autocopy").addEventListener("change", (e) => change({ autoCopy: e.target.checked }));
-  $("list").addEventListener("change", (e) => change({ list: e.target.value }));
-  $("symbol").addEventListener("change", (e) => change({ trailingSymbol: e.target.checked }));
-  $("easy").addEventListener("change", (e) => change({ easyRead: e.target.checked }));
-  $("sep").addEventListener("change", (e) => change({ separator: e.target.value }));
+  $("count").addEventListener("input", (e) => change({ count: Number(e.target.value) }, e.target));
+  $("caps").addEventListener("input", (e) => change({ capsCount: Number(e.target.value) }, e.target));
+  $("digit").addEventListener("change", (e) => change({ trailingDigit: e.target.checked }, e.target));
+  $("maxlen").addEventListener("change", (e) => change({ maxLen: Number(e.target.value) }, e.target));
+  $("autocopy").addEventListener("change", (e) => change({ autoCopy: e.target.checked }, e.target));
+  $("list").addEventListener("change", (e) => change({ list: e.target.value }, e.target));
+  $("symbol").addEventListener("change", (e) => change({ trailingSymbol: e.target.checked }, e.target));
+  $("easy").addEventListener("change", (e) => change({ easyRead: e.target.checked }, e.target));
+  $("sep").addEventListener("change", (e) => change({ separator: e.target.value }, e.target));
 
   $("preset").addEventListener("change", (e) => {
     const p = presets[e.target.value];
-    if (p) change(p); else syncPresets();
+    if (p) change(p, e.target); else selectPreset();
   });
   const form = $("preset-form");
   function showForm(show) {
@@ -133,6 +164,7 @@
     e.preventDefault();
     const name = $("preset-name").value.trim();
     if (!name) return;
+    if (!(name in presets) && Object.keys(presets).length >= MAX_PRESETS) return toast("Limit of " + MAX_PRESETS + " presets reached");
     presets[name] = Object.assign({}, opts);
     write(PKEY, presets);
     showForm(false);
@@ -192,10 +224,56 @@
   syncOpen();
 
   document.addEventListener("keydown", (e) => {
+    // While Large type is open, N must not replace the password being typed.
+    if ($("large").open) { if (e.key === "l" || e.key === "L") $("large").close(); return; }
     if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName)) return;
     if (e.key === "n" || e.key === "N") { render(); if (opts.autoCopy) copy(); }
     else if (e.key === "c" || e.key === "C") copy();
+    else if (e.key === "l" || e.key === "L") showLarge();
   });
+
+  // One numbered tile per character, for reading a password while typing it elsewhere.
+  function showLarge() {
+    const span = (cls, text) => Object.assign(document.createElement("span"), { className: cls, textContent: text });
+    const chars = Array.from($("password").textContent);
+    $("large-chars").replaceChildren(...chars.map((c, i) => {
+      const li = document.createElement("li");
+      li.className = /\p{L}/u.test(c) ? "letter" : /\d/.test(c) ? "number" : "symbol";
+      const char = span("char", c === " " ? "␣" : c);
+      if (c === " ") char.setAttribute("aria-label", "space");
+      li.append(char, span("pos", String(i + 1)));
+      return li;
+    }));
+    $("large-length").textContent = chars.length + " characters";
+    $("large").showModal();
+    keepAwake();
+  }
+  // Best effort: unsupported or refused (e.g. low battery) leaves normal screen sleep.
+  let wakeLock = null;
+  async function keepAwake() {
+    if (!navigator.wakeLock || wakeLock || !$("large").open || document.hidden) return;
+    try {
+      const lock = await navigator.wakeLock.request("screen");
+      if (!$("large").open || wakeLock) return void lock.release();
+      wakeLock = lock;
+      lock.addEventListener("release", () => { if (wakeLock === lock) wakeLock = null; });
+    } catch (e) {}
+  }
+  function allowSleep() {
+    if (wakeLock) wakeLock.release().catch(() => {});
+    wakeLock = null;
+  }
+  // The browser drops the lock when the page is hidden; take it again on return.
+  document.addEventListener("visibilitychange", keepAwake);
+  $("large-open").addEventListener("click", showLarge);
+  $("large-close").addEventListener("click", () => $("large").close());
+  // Leave no second copy of the password in the page once the view is closed.
+  $("large").addEventListener("close", () => {
+    if ($("large").open) return;
+    $("large-chars").replaceChildren();
+    allowSleep();
+  });
+  window.addEventListener("pagehide", () => $("large").close());
 
 
   function toast(msg) {
@@ -235,7 +313,10 @@
     copy.t = setTimeout(() => ($("copy").textContent = "Copy"), 1500);
   }
 
-  $("regen").addEventListener("click", () => { render(); if (opts.autoCopy) copy(); });
+  function fresh() { render(); if (opts.autoCopy) copy(); }
+  $("regen").addEventListener("click", fresh);
+  $("mini-regen").addEventListener("click", fresh);
+  $("mini-copy").addEventListener("click", copy);
   $("copy").addEventListener("click", copy);
   $("password").addEventListener("click", copy);
   $("password").addEventListener("keydown", (e) => {
@@ -261,6 +342,17 @@
     }).catch(() => {});
   }
 
+  // Compact result bar, shown once the full one has scrolled off the top.
+  if (window.IntersectionObserver) {
+    new IntersectionObserver((entries) => {
+      const last = entries[entries.length - 1];
+      $("mini").hidden = last.isIntersecting || last.boundingClientRect.top >= 0;
+    }).observe(document.querySelector(".output-wrap"));
+  }
+  // iOS Safari applies :active styles only when a touch listener exists.
+  document.addEventListener("touchstart", () => {}, { passive: true });
+
+  syncPresets();
   syncControls();
   render();
   // PWA home-screen shortcut (manifest "shortcuts"): ?copy=1 copies a fresh passphrase.

@@ -6,6 +6,7 @@ const { launch, serve } = require("./browser.js");
 
 // Replace the system clipboard with a recorder so tests never touch the real one.
 const CLIPBOARD = `window.__clip = []; Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t) => { window.__clip.push(t); } } });`;
+const PLAIN = `try { if (!localStorage.getItem("wordpass:options")) localStorage.setItem("wordpass:options", JSON.stringify({ separator: "period", list: "large", capsCount: 0, trailingDigit: false, trailingSymbol: false, autoCopy: false })); } catch (e) {}`;
 // Per-test timeout so one hang can't cancel the rest of the suite.
 const test = (name, fn) => nodeTest(name, { timeout: 20000 }, fn);
 const XSS = '<img src=x onerror="window.__pwned=1">';
@@ -16,19 +17,35 @@ describe("wordpass in the browser", { timeout: 120000 }, () => {
   after(async () => { await browser?.close(); await server?.stop(); });
   afterEach(async () => { for (const p of pages.splice(0)) await p.close(); });
 
-  async function open({ path = "", init = "" } = {}) {
-    const page = await browser.open(server.url + path, { init: CLIPBOARD + init });
+  // Most tests start from plain saved options; "fresh" keeps the app's own defaults.
+  async function open({ path = "", init = "", fresh = false } = {}) {
+    const page = await browser.open(server.url + path, { init: CLIPBOARD + (fresh ? "" : PLAIN) + init });
     pages.push(page);
     return page;
   }
   const password = (p) => p.text("password");
   const words = async (p, sep = ".") => (await password(p)).split(sep);
+  // Words from the default format: number separators, plus an optional trailing number and symbol.
+  const numbered = async (p) => (await password(p)).split(/[^A-Za-z-]+/).filter(Boolean);
 
   test("loads with a four-word passphrase and no errors or CSP violations", async () => {
     const p = await open();
     assert.strictEqual((await words(p)).length, 4);
     assert.match(await p.text("strength-bits"), /52 bits of entropy/);
     await p.waitFor("navigator.serviceWorker.ready.then(() => true)");
+    assert.deepStrictEqual(p.errors, []);
+  });
+
+  test("a first visit starts with the default settings", async () => {
+    const p = await open({ fresh: true });
+    const values = await p.evaluate(`["count", "list", "sep", "maxlen", "caps"].map((id) => document.getElementById(id).value)`);
+    assert.deepStrictEqual(values, ["4", "large+fil", "numbers", "0", "1"]);
+    const checked = await p.evaluate(`["digit", "symbol", "easy", "autocopy"].map((id) => document.getElementById(id).checked)`);
+    assert.deepStrictEqual(checked, [true, true, false, true]);
+    assert.match(await password(p), /^[A-Za-z-]+(\d[A-Za-z-]+){3}\d[!@#$%&*?=+]$/);
+    assert.deepStrictEqual(await p.evaluate("window.__clip"), []);
+    await p.click("regen");
+    await p.waitFor("window.__clip.length === 1");
     assert.deepStrictEqual(p.errors, []);
   });
 
@@ -106,7 +123,7 @@ describe("wordpass in the browser", { timeout: 120000 }, () => {
 
   test("corrupt or hostile stored options fall back to safe values", async () => {
     const p = await open({ init: `localStorage.setItem("wordpass:options", JSON.stringify({ count: 4.5, capsCount: 2.5, separator: "<b>", list: "__proto__", maxLen: 1 }));` });
-    const parts = await words(p);
+    const parts = await numbered(p);
     assert.strictEqual(parts.length, 4);
     assert.strictEqual(parts.filter((w) => w === w.toUpperCase()).length, 2);
     assert.deepStrictEqual(p.errors, []);
@@ -114,7 +131,7 @@ describe("wordpass in the browser", { timeout: 120000 }, () => {
 
   test("still works when browser storage is blocked", async () => {
     const p = await open({ init: `Object.defineProperty(window, "localStorage", { get() { throw new DOMException("blocked", "SecurityError"); } });` });
-    assert.strictEqual((await words(p)).length, 4);
+    assert.strictEqual((await numbered(p)).length, 4);
     await p.click("enable-open");
     assert.strictEqual(await p.evaluate(`document.getElementById("open-passwords").hidden`), false);
     assert.deepStrictEqual(p.errors, []);
@@ -132,6 +149,120 @@ describe("wordpass in the browser", { timeout: 120000 }, () => {
     await p.click("copy");
     await p.waitFor(`document.getElementById("copy").textContent === "Copy failed"`);
     assert.match(await p.text("toast"), /Copy failed/);
+  });
+
+  test("Large type numbers every character and is cleared on close", async () => {
+    const p = await open({ fresh: true });
+    const secret = await password(p);
+    const tiles = (cls) => p.evaluate(`Array.from(document.querySelectorAll("#large-chars .${cls}"), (e) => e.textContent)`);
+    await p.click("large-open");
+    assert.strictEqual(await p.evaluate(`document.getElementById("large").open`), true);
+    assert.strictEqual((await tiles("char")).join(""), secret);
+    assert.deepStrictEqual(await tiles("pos"), Array.from(secret, (_, i) => String(i + 1)));
+    assert.strictEqual(await p.text("large-length"), secret.length + " characters");
+    // N must not swap the password while it is being typed elsewhere.
+    await p.evaluate(`document.getElementById("large").dispatchEvent(new KeyboardEvent("keydown", { key: "n", bubbles: true }))`);
+    assert.strictEqual(await password(p), secret);
+    await p.click("large-close");
+    await p.waitFor(`!document.getElementById("large").open && !document.querySelector("#large-chars li")`);
+    assert.deepStrictEqual(p.errors, []);
+  });
+
+  test("Large type marks spaces visibly", async () => {
+    const p = await open();
+    await p.set("sep", "space");
+    await p.click("large-open");
+    assert.strictEqual(await p.evaluate(`document.querySelectorAll('#large-chars [aria-label="space"]').length`), 3);
+  });
+
+  const phone = async (p, width, height) => {
+    await p.cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: true });
+    await p.cdp("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+    await p.reload();
+  };
+
+  test("the slider stays put while the password grows and shrinks", async () => {
+    for (const [width, height] of [[320, 568], [390, 844]]) {
+      const p = await open({ fresh: true });
+      await phone(p, width, height);
+      for (const scroll of [0, 300]) {
+        await p.set("count", "4", "change");
+        await p.evaluate(`window.scrollTo(0, ${scroll})`);
+        const top = () => p.evaluate(`document.getElementById("count").getBoundingClientRect().top`);
+        const start = await top();
+        for (const n of ["15", "3", "9"]) {
+          await p.set("count", n, "input");
+          assert(Math.abs((await top()) - start) <= 1, `${width}px, scroll ${scroll}, ${n} words: ${start} -> ${await top()}`);
+        }
+      }
+    }
+  });
+
+  test("line-break hints add no characters to the password", async () => {
+    const p = await open({ fresh: true });
+    assert(await p.evaluate(`document.querySelectorAll("#password wbr").length >= 4`));
+    await p.click("copy");
+    await p.waitFor("window.__clip.length === 1");
+    assert.deepStrictEqual(await p.evaluate("window.__clip"), [await password(p)]);
+  });
+
+  test("turning auto-copy on or off keeps the password", async () => {
+    const p = await open();
+    const first = await password(p);
+    for (const on of [true, false]) {
+      await p.set("autocopy", on);
+      assert.strictEqual(await password(p), first);
+    }
+  });
+
+  test("the compact bar appears only after the result scrolls away", async () => {
+    const p = await open();
+    await phone(p, 390, 600);
+    const hidden = `document.getElementById("mini").hidden`;
+    assert.strictEqual(await p.evaluate(hidden), true);
+    await p.evaluate("window.scrollTo(0, document.body.scrollHeight)");
+    await p.waitFor(`!${hidden}`);
+    await p.click("mini-regen");
+    assert.strictEqual(await p.text("mini-password"), await password(p));
+    await p.evaluate("window.scrollTo(0, 0)");
+    await p.waitFor(hidden);
+  });
+
+  test("touch controls are at least 44px tall", async () => {
+    const p = await open();
+    await phone(p, 390, 844);
+    await p.click("preset-save");
+    const small = await p.evaluate(`Array.from(document.querySelectorAll("button, select, input, summary"))
+      .map((e) => [e.id || e.textContent, e.getBoundingClientRect().height]).filter(([, h]) => h > 0 && h < 43.9)`);
+    assert.deepStrictEqual(small, []);
+  });
+
+  test("a landscape phone shows two columns without sideways scrolling", async () => {
+    const p = await open();
+    await phone(p, 844, 390);
+    assert.strictEqual(await p.evaluate(`getComputedStyle(document.querySelector(".layout")).gridTemplateColumns.split(" ").length`), 2);
+    assert.strictEqual(await p.evaluate("document.documentElement.scrollWidth <= innerWidth"), true);
+  });
+
+  test("Large type keeps the screen awake only while open", async () => {
+    const p = await open({ init: `window.__locks = []; Object.defineProperty(navigator, "wakeLock", { value: { request: async () => { const lock = new EventTarget(); lock.released = false; lock.release = async () => { lock.released = true; }; window.__locks.push(lock); return lock; } } });` });
+    await p.click("large-open");
+    await p.waitFor("window.__locks.length === 1");
+    await p.click("large-close");
+    await p.waitFor("window.__locks[0].released");
+    assert.deepStrictEqual(p.errors, []);
+  });
+
+  test("saving by hand stops at 100 presets but can still overwrite one", async () => {
+    const p = await open({ init: `localStorage.setItem("wordpass:presets", JSON.stringify(Object.fromEntries(Array.from({ length: 100 }, (_, i) => ["p" + i, { count: 5 }]))));` });
+    const save = (name) => p.evaluate(`document.getElementById("preset-name").value = "${name}"; document.getElementById("preset-form").requestSubmit()`);
+    const saved = () => p.evaluate(`JSON.parse(localStorage.getItem("wordpass:presets"))`);
+    await p.click("preset-save");
+    await save("one more");
+    assert.match(await p.text("toast"), /Limit of 100/);
+    await save("p0");
+    assert.strictEqual(Object.keys(await saved()).length, 100);
+    assert.strictEqual((await saved()).p0.count, 4);
   });
 
   test("a saved preset persists and can be reapplied and deleted", async () => {
@@ -162,7 +293,7 @@ describe("wordpass in the browser", { timeout: 120000 }, () => {
     assert.strictEqual(await p.evaluate(`document.querySelectorAll("img").length`), 0);
     assert.strictEqual(await p.evaluate(`({}).count === undefined && window.__pwned === undefined`), true);
     await p.set("preset", "__proto__");
-    assert.strictEqual((await words(p)).length, 9);
+    assert.strictEqual((await numbered(p)).length, 9);
   });
 
   test("invalid and oversized imports are rejected", async () => {
