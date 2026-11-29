@@ -22,7 +22,7 @@
   <div id="mini" class="mini" role="region" aria-label="Current passphrase">
     <div id="mini-password" class="mini-password" tabindex="0"></div>
     <button id="mini-copy" type="button">Copy</button>
-    <button id="mini-regen" type="button" class="secondary" aria-label="Generate new password">↻ New</button>
+    <button id="mini-regen" type="button" class="secondary" aria-label="Generate new password"><span class="spin" aria-hidden="true">↻</span> New</button>
   </div>
   <main class="app">
     <header class="top">
@@ -41,7 +41,7 @@
       <output id="password" class="password" aria-live="polite" role="button" tabindex="0" title="Tap to copy"></output>
       <div class="actions">
         <button id="copy" type="button" class="primary">Copy</button>
-        <button id="regen" type="button" class="secondary" aria-label="Generate new password">↻ New</button>
+        <button id="regen" type="button" class="secondary" aria-label="Generate new password"><span class="spin" aria-hidden="true">↻</span> New</button>
         <button id="large-open" type="button" class="secondary" aria-haspopup="dialog">Large type</button>
       </div>
     </div>
@@ -173,8 +173,16 @@
     <details id="about" class="about">
       <summary>About</summary>
       <p><strong>wordpass</strong> – Random-word passphrase generator</p>
-      <p>v1.18.0 · <time datetime="2026-11-29T13:50:36-05:00">2026-11-29 13:50 EST</time></p>
+      <p>v1.19.0 · <time datetime="2026-11-29T18:17:41-05:00">2026-11-29 18:17 EST</time></p>
       <h2>What's new</h2>
+      <h3>v1.19.0</h3>
+      <ul>
+        <li>The Copy buttons fade to “Copied ✓” and back, including the one in the compact bar.</li>
+        <li>New passwords fade in, and the ↻ arrow spins.</li>
+        <li>Large type zooms in, and sections slide open in supported browsers.</li>
+        <li>The preset name field and Delete button fade in, and changing the theme crossfades.</li>
+        <li>These animations are off if your device asks for reduced motion.</li>
+      </ul>
       <h3>v1.18.0</h3>
       <ul>
         <li>The theme switch is now in the top right.</li>
@@ -185,10 +193,6 @@
       <h3>v1.17.0</h3>
       <ul>
         <li>A Theme setting: System, Light or Dark.</li>
-      </ul>
-      <h3>v1.16.0</h3>
-      <ul>
-        <li>Removed the “Easy to read” option, which made passwords slightly weaker.</li>
       </ul>
       <p>Nothing leaves your browser. Passwords are made with <code>crypto.getRandomValues</code>, are never stored, and the app works offline once loaded. On iPhone or iPad, use Share → Add to Home Screen to install it.</p>
       <p>Presets are saved only on this device. Apple has no public link for opening Passwords. To get an “Open Passwords app” link, create a Shortcut named <code>Open Passwords</code> with the Open App action, then tap Enable below.</p>

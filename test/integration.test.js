@@ -116,6 +116,13 @@ describe("wordpass in the browser", { timeout: 120000 }, () => {
   const LIGHT = ["light", "light", "rgb(255, 255, 255)"];
   const DARK = ["dark", "dark", "rgb(11, 15, 23)"];
   const pick = (p, theme) => p.evaluate(`document.querySelector('input[name="theme"][value="${theme}"]').click()`);
+  // A theme change crossfades, so it lands a frame after the click.
+  const shows = (p, expected) => p.waitFor(`JSON.stringify(${shown}) === '${JSON.stringify(expected)}'`);
+  // A section slides open, so its contents are usable a frame later.
+  const openCheck = async (p) => {
+    await p.evaluate(`document.getElementById("check").open = true`);
+    await p.waitFor(`document.getElementById("check-input").checkVisibility()`);
+  };
   const picked = (p) => p.evaluate(`document.querySelector('input[name="theme"]:checked').value`);
 
   test("the System theme follows the device, including later changes", async () => {
@@ -135,14 +142,14 @@ describe("wordpass in the browser", { timeout: 120000 }, () => {
     for (const [theme, device, expected] of [["dark", "light", DARK], ["light", "dark", LIGHT]]) {
       await scheme(p, device);
       await pick(p, theme);
-      assert.deepStrictEqual(await p.evaluate(shown), expected);
+      await shows(p, expected);
     }
     assert.strictEqual(await password(p), first);
     await p.reload();
     assert.strictEqual(await picked(p), "light");
     assert.deepStrictEqual(await p.evaluate(shown), LIGHT);
     await pick(p, "system");
-    assert.deepStrictEqual(await p.evaluate(shown), DARK);
+    await shows(p, DARK);
     assert.deepStrictEqual(p.errors, []);
   });
 
@@ -304,6 +311,7 @@ describe("wordpass in the browser", { timeout: 120000 }, () => {
     const visible = () => p.evaluate(`["count", "sep", "caps", "list", "maxlen", "digit", "symbol", "autocopy", "preset"].filter((id) => document.getElementById(id).checkVisibility())`);
     assert.deepStrictEqual(await visible(), ["count", "sep", "caps"]);
     await p.evaluate(`document.querySelector("#more summary").click()`);
+    await p.waitFor(`document.getElementById("preset").checkVisibility()`);
     assert.strictEqual((await visible()).length, 9);
   });
 
@@ -379,7 +387,8 @@ describe("wordpass in the browser", { timeout: 120000 }, () => {
 
   test("checking a pasted password shows length and entropy without saving or sending it", async () => {
     const p = await open();
-    await p.evaluate(`document.getElementById("check").open = true; document.getElementById("check-input").focus()`);
+    await openCheck(p);
+    await p.evaluate(`document.getElementById("check-input").focus()`);
     const before = p.requests.length;
     await p.cdp("Input.insertText", { text: "Tr0ub4dor&3" });
     assert.strictEqual(await p.text("check-bits"), "· about 72 bits of entropy · 11 characters");
@@ -418,7 +427,7 @@ describe("wordpass in the browser", { timeout: 120000 }, () => {
     const p = await open();
     const state = () => p.evaluate(`(() => { const $ = (id) => document.getElementById(id); return [$("check-input").value, $("check-input").type, $("check-bits").textContent, $("check-clear").disabled, $("check-large").disabled]; })()`);
     assert.deepStrictEqual(await state(), ["", "password", "", true, true]);
-    await p.evaluate(`document.getElementById("check").open = true`);
+    await openCheck(p);
     await p.set("check-input", "hunter2", "input");
     await p.set("check-show", true);
     await p.click("check-clear");

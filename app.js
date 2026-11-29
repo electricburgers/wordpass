@@ -238,7 +238,7 @@
     // While Large type is open, N must not replace the password being typed.
     if ($("large").open) { if (e.key === "l" || e.key === "L") $("large").close(); return; }
     if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName)) return;
-    if (e.key === "n" || e.key === "N") { render(); if (opts.autoCopy) copy(); }
+    if (e.key === "n" || e.key === "N") fresh($("regen"));
     else if (e.key === "c" || e.key === "C") copy();
     else if (e.key === "l" || e.key === "L") showLarge($("password").textContent);
   });
@@ -321,14 +321,35 @@
       ok = document.execCommand("copy");
     }
     toast(ok ? "Copied to clipboard" : "Copy failed. Select and copy manually.");
-    $("copy").textContent = ok ? "Copied ✓" : "Copy failed";
+    const label = ok ? "Copied ✓" : "Copy failed";
+    const buttons = [$("copy"), $("mini-copy")];
+    for (const b of buttons) setLabel(b, label);
     clearTimeout(copy.t);
-    copy.t = setTimeout(() => ($("copy").textContent = "Copy"), 1500);
+    copy.t = setTimeout(() => { for (const b of buttons) setLabel(b, "Copy"); }, 1500);
   }
 
-  function fresh() { render(); if (opts.autoCopy) copy(); }
-  $("regen").addEventListener("click", fresh);
-  $("mini-regen").addEventListener("click", fresh);
+  // Swap the label while it is faded out. The delay matches the CSS transition.
+  function setLabel(button, text) {
+    clearTimeout(button.swap);
+    button.classList.toggle("fading", button.textContent !== text);
+    if (button.textContent === text) return;
+    button.swap = setTimeout(() => {
+      button.textContent = text;
+      button.classList.remove("fading");
+    }, 150);
+  }
+
+  // Only a requested new password animates; changing a setting, e.g. dragging a
+  // slider, would flicker. The text is in place at once, so it can be copied.
+  function fresh(button) {
+    render();
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: no-preference)").matches && document.body.animate) {
+      for (const id of ["password", "mini-password"]) $(id).animate([{ opacity: 0 }, { opacity: 1 }], 200);
+      button.querySelector(".spin").animate([{ transform: "rotate(0)" }, { transform: "rotate(360deg)" }], { duration: 350, easing: "ease-out" });
+    }
+    if (opts.autoCopy) copy();
+  }
+  for (const id of ["regen", "mini-regen"]) $(id).addEventListener("click", (e) => fresh(e.currentTarget));
   $("mini-copy").addEventListener("click", copy);
   $("copy").addEventListener("click", copy);
   $("password").addEventListener("click", copy);

@@ -4,11 +4,21 @@ All notable changes to this project are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [1.19.0] - 2026-11-29
+### Added
+- The Copy button's label fades out and in when it changes to "Copied ✓" or "Copy failed" and back. The compact bar's Copy button now does the same.
+- Tapping New or pressing N fades in the new password and spins the ↻ arrow. Changing a setting doesn't animate it.
+- Large type zooms in as it opens. It still closes at once.
+- "More options", "Check a password" and "About" slide open and closed in browsers that support it. Others open them at once.
+- The preset name field and the preset Delete button fade in.
+- Changing the theme with the switch crossfades the page in browsers that support it.
+- All of these new animations are off if your device asks for reduced motion.
+- `docs/ios-plan.md`: a plan for a SwiftUI version for iPhone, iPad and Mac.
+
 ### Changed
 - Moved `plan.md` and `CHANGELOG.md` into `docs/`.
-
-### Added
-- `docs/ios-plan.md`: a plan for a SwiftUI version for iPhone, iPad and Mac.
+- About's "What's new" list shows versions 1.19.0, 1.18.0 and 1.17.0.
 
 ## [1.18.0] - 2026-11-29
 ### Added

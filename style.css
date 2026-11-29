@@ -194,6 +194,27 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); fon
 @media (prefers-reduced-motion: reduce) { .mini, .mini.show, .theme span { transition: none; } }
 .mini-password { flex: 1; min-width: 0; max-height: min(4.2em, 25vh); overflow-y: auto; overflow-wrap: anywhere; white-space: pre-wrap; user-select: all; -webkit-user-select: all; font: 600 1rem/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 .mini button { flex: none; padding: .35rem .7rem; font-size: .9rem; }
+/* Wide enough for "Copy failed", so the bar doesn't shift when the label changes. */
+#mini-copy { min-width: 7.5em; }
+.spin { display: inline-block; }
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes zoom-in { from { opacity: 0; transform: scale(.96); } }
+@media (prefers-reduced-motion: no-preference) {
+  /* A Copy label fades out, changes, then fades back in. */
+  #copy, #mini-copy { transition: color .15s; }
+  #copy.fading, #mini-copy.fading { color: transparent; }
+  /* Large type only animates in. It closes at once, so the password leaves the screen. */
+  .large[open] { animation: zoom-in .2s ease-out; }
+  .large[open]::backdrop { animation: fade-in .2s ease-out; }
+  .preset-form:not([hidden]), #preset-del:not([hidden]) { animation: fade-in .25s ease-out; }
+  /* Sections slide open and closed where the browser can animate to an automatic height. */
+  @supports (interpolate-size: allow-keywords) {
+    :root { interpolate-size: allow-keywords; }
+    details::details-content { height: 0; overflow: clip; overflow-clip-margin: 6px; transition: height .25s ease, content-visibility .25s allow-discrete; }
+    details[open]::details-content { height: auto; }
+  }
+}
 
 /* Landscape phones: keep the result compact */
 @media (orientation: landscape) and (max-height: 500px) {

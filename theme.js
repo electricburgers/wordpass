@@ -20,7 +20,11 @@
       input.addEventListener("change", () => {
         theme = input.value;
         try { localStorage.setItem(KEY, theme); } catch (e) {}
-        apply();
+        // Crossfade the page where supported.
+        if (document.startViewTransition && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+          // A quick second change skips the first fade, which rejects "ready".
+          document.startViewTransition(apply).ready.catch(() => {});
+        } else apply();
       });
     }
   });
