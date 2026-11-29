@@ -5,6 +5,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and th
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-11-29
+### Changed
+- On/off switches look more like iOS: a wider track with a pill-shaped knob that widens while pressed, in blue when on. The off track is a paler gray.
+
+### Fixed
+- On narrow screens, switches stay beside their labels, and long labels wrap.
+
 ## [1.11.0] - 2026-11-29
 ### Added
 - Large type view for a pasted password: a button in "Check a password" shows each character large with its position number, even while the field is masked.

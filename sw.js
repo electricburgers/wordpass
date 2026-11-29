@@ -1,5 +1,5 @@
 // Offline cache. Bump CACHE on each release.
-const CACHE = "wordpass-v1.11.0";
+const CACHE = "wordpass-v1.11.1";
 const ASSETS = [
   "./", "index.html", "style.css", "app.js", "gen.js", "words.js", "words-short1.js", "words-short2.js", "words-fil.js", "manifest.webmanifest",
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
