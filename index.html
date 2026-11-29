@@ -129,9 +129,20 @@
     </section>
     </div>
 
+    <details id="check" class="about check">
+      <summary>Check a password</summary>
+      <input id="check-input" type="password" class="check-input" placeholder="Paste an existing password" aria-label="Password to check" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <label class="check-show"><input id="check-show" type="checkbox" class="switch"> Show password</label>
+      <div class="strength" aria-live="polite">
+        <div class="bar" role="presentation"><div id="check-bar-fill"></div></div>
+        <div class="strength-text"><strong id="check-label"></strong> <span id="check-bits"></span></div>
+      </div>
+      <p>Entropy is an upper-bound estimate based on length and character types, assuming every character was chosen at random. Words, names, dates, and patterns make a password much weaker than shown, so this can't be compared with the score for generated passphrases. What you paste is not saved or sent anywhere.</p>
+    </details>
+
     <details id="about" class="about">
       <summary>About</summary>
-      <p><strong>wordpass</strong> v1.7.0 · <time datetime="2026-11-19T10:29:43-05:00">2026-11-19 10:29 EST</time></p>
+      <p><strong>wordpass</strong> v1.8.0 · <time datetime="2026-11-29T10:25:43-05:00">2026-11-29 10:25 EST</time></p>
       <p>Nothing leaves your browser. Passwords are made with <code>crypto.getRandomValues</code>, are never stored, and the app works offline once loaded. On iPhone or iPad, use Share → Add to Home Screen to install it.</p>
       <p>Presets are saved only on this device. Apple has no public link for opening Passwords. To get an “Open Passwords app” link, create a Shortcut named <code>Open Passwords</code> with the Open App action, then tap Enable below.</p>
       <p><button id="enable-open" type="button" class="secondary small">Enable Open Passwords link</button></p>

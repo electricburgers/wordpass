@@ -82,4 +82,11 @@ for (let i = 0; i < 300; i++) {
 assert(Math.abs(G.entropyBits(1000, { count: 2, separator: "period", trailingSymbol: true }) - (2 * Math.log2(1000) + Math.log2(10))) < 1e-9);
 assert(Math.abs(G.entropyBits(1000, { count: 2, separator: "period", trailingDigit: true, easyRead: true }) - (2 * Math.log2(1000) + 3)) < 1e-9);
 
+// estimate for pasted passwords
+assert.deepStrictEqual(G.estimateBits(""), { length: 0, bits: 0 });
+for (const [pw, pool] of [["abcd", 26], ["aB3d", 62], ["aB3!", 95], ["1234", 10], [" -/:@[`{~", 33]]) {
+  assert(Math.abs(G.estimateBits(pw).bits - pw.length * Math.log2(pool)) < 1e-9, pw);
+}
+assert.strictEqual(G.estimateBits("\u{1F600}a").length, 2);
+
 console.log("all tests passed");

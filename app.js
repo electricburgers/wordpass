@@ -41,6 +41,21 @@
   const pools = {};
   let list = WORDS;
 
+  function showStrength(fill, bits, label) {
+    fill.style.width = Math.min(100, (bits / 120) * 100) + "%";
+    fill.style.background = "var(" + colors[label] + ")";
+  }
+
+  function renderCheck() {
+    const { length, bits } = Gen.estimateBits($("check-input").value);
+    const label = length ? Gen.strengthLabel(bits) : "";
+    $("check-label").textContent = label;
+    $("check-bits").textContent = length
+      ? "· about " + Math.round(bits) + " bits of entropy · " + length + (length === 1 ? " character" : " characters")
+      : "";
+    showStrength($("check-bar-fill"), bits, label || "Weak");
+  }
+
   function render() {
     const pool = pools[opts.list] || (pools[opts.list] = Gen.buildList(opts.list, lists));
     list = Gen.filterWords(pool, opts);
@@ -49,9 +64,7 @@
     const label = Gen.strengthLabel(bits);
     $("strength-label").textContent = label;
     $("strength-bits").textContent = "· " + Math.round(bits) + " bits of entropy · " + $("password").textContent.length + " characters";
-    const fill = $("bar-fill");
-    fill.style.width = Math.min(100, (bits / 120) * 100) + "%";
-    fill.style.background = "var(" + colors[label] + ")";
+    showStrength($("bar-fill"), bits, label);
   }
 
   function syncControls() {
@@ -179,6 +192,17 @@
     clearTimeout(toast.t);
     toast.t = setTimeout(() => t.classList.remove("show"), 1800);
   }
+
+  $("check-input").addEventListener("input", renderCheck);
+  $("check-show").addEventListener("change", (e) => ($("check-input").type = e.target.checked ? "text" : "password"));
+  // Don't keep the pasted password around once the section is closed.
+  $("check").addEventListener("toggle", () => {
+    if ($("check").open) return;
+    $("check-input").value = "";
+    $("check-input").type = "password";
+    $("check-show").checked = false;
+    renderCheck();
+  });
 
   async function copy() {
     const text = $("password").textContent;

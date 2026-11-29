@@ -18,6 +18,7 @@ See [plan.md](plan.md) for the design and [CHANGELOG.md](CHANGELOG.md) for relea
 - One-tap copy: tap the password or the Copy button, then paste into Apple Passwords or any app
 - Strength meter based on entropy in bits
 - One-click copy
+- Check an existing password: character count and an upper-bound entropy estimate
 - 100% client-side: nothing is sent, stored, or logged
 
 ## How it works

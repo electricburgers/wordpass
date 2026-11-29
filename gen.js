@@ -106,7 +106,20 @@
     return parts.length === 1 ? lists[parts[0]] : Array.from(new Set([].concat(...parts.map((p) => lists[p]))));
   }
 
-  const api = { buildList, SYMBOLS, filterWords, randInt, generate, entropyBits, strengthLabel };
+  // Upper-bound estimate for a password of unknown origin: assumes each
+  // character was drawn uniformly from the character classes it uses.
+  function estimateBits(password) {
+    const classes = [
+      [/[a-z]/, 26], [/[A-Z]/, 26], [/[0-9]/, 10],
+      [/[ -\/:-@[-`{-~]/, 33], // ASCII punctuation and space
+      [/[^ -~]/, 100], // anything else (rough allowance)
+    ];
+    const pool = classes.reduce((sum, [re, size]) => sum + (re.test(password) ? size : 0), 0);
+    const length = Array.from(password).length;
+    return { length, bits: length ? length * Math.log2(pool) : 0 };
+  }
+
+  const api = { buildList, SYMBOLS, filterWords, randInt, generate, entropyBits, estimateBits, strengthLabel };
   if (typeof module !== "undefined") module.exports = api;
   else root.Gen = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

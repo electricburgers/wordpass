@@ -5,6 +5,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and th
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-11-29
+### Added
+- "Check a password" section: paste an existing password to see its character count, estimated entropy, and strength. The estimate is an upper bound based on length and character types. The input is masked by default, is never saved, and is cleared when the section is closed.
+
 ## [1.7.0] - 2026-11-19
 ### Added
 - Word list choice: EFF Large, EFF Short #1, EFF Short #2, a Filipino/Tagalog list of food names and everyday words (spelled phonetically), or EFF Large + Filipino. Entropy uses the actual pool size.
