@@ -5,6 +5,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and th
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-11-29
+### Added
+- A Clear button in "Check a password" empties the field and masks it again.
+
+### Changed
+- Disabled buttons now look dimmed.
+- About's "What's new" list shows versions 1.14.0, 1.13.0 and 1.12.0.
+
 ## [1.13.0] - 2026-11-29
 ### Added
 - About has a "What's new" list covering versions 1.12.0, 1.11.1 and 1.11.0.

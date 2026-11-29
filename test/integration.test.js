@@ -337,6 +337,18 @@ describe("wordpass in the browser", { timeout: 120000 }, () => {
     assert.strictEqual(await p.evaluate(`document.getElementById("check-input").value + document.getElementById("check-bits").textContent`), "");
   });
 
+  test("Clear empties the checked password, masks it, and keeps focus on the field", async () => {
+    const p = await open();
+    const state = () => p.evaluate(`(() => { const $ = (id) => document.getElementById(id); return [$("check-input").value, $("check-input").type, $("check-bits").textContent, $("check-clear").disabled, $("check-large").disabled]; })()`);
+    assert.deepStrictEqual(await state(), ["", "password", "", true, true]);
+    await p.evaluate(`document.getElementById("check").open = true`);
+    await p.set("check-input", "hunter2", "input");
+    await p.set("check-show", true);
+    await p.click("check-clear");
+    assert.deepStrictEqual(await state(), ["", "password", "", true, true]);
+    assert.strictEqual(await p.evaluate("document.activeElement.id"), "check-input");
+  });
+
   test("Large type shows a pasted password and is cleared on close", async () => {
     const p = await open();
     const disabled = () => p.evaluate(`document.getElementById("check-large").disabled`);

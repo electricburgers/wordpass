@@ -57,7 +57,7 @@
   function renderCheck() {
     const { length, bits } = Gen.estimateBits($("check-input").value);
     const label = length ? Gen.strengthLabel(bits) : "";
-    $("check-large").disabled = !length;
+    $("check-large").disabled = $("check-clear").disabled = !length;
     $("check-label").textContent = label;
     $("check-bits").textContent = length
       ? "· about " + Math.round(bits) + " bits of entropy · " + length + (length === 1 ? " character" : " characters")
@@ -287,6 +287,7 @@
   }
 
   $("check-input").addEventListener("input", renderCheck);
+  $("check-clear").addEventListener("click", () => { clearCheck(); $("check-input").focus(); });
   $("check-show").addEventListener("change", (e) => ($("check-input").type = e.target.checked ? "text" : "password"));
   // Don't keep the pasted password around once the section is closed or the page is left.
   function clearCheck() {

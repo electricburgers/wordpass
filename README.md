@@ -48,7 +48,7 @@ python3 -m http.server 8000
 ```sh
 node test.js                          # original checks
 node --test test/unit.test.js         # 25 unit tests
-node --test test/integration.test.js  # 37 browser tests
+node --test test/integration.test.js  # 38 browser tests
 ```
 
 The browser tests need Node 22 or later and Chromium or Google Chrome (set `CHROME_PATH` if it isn't found). They use no dependencies and don't touch your system clipboard.
