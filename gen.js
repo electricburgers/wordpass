@@ -14,10 +14,7 @@
     return x % max;
   }
 
-  // "Easy to read" drops look-alike digits (0/O, 1/l/I) from number picks.
   const SYMBOLS = "!@#$%&*?=+";
-  const digit = (opts, rng) => (opts.easyRead ? 2 + randInt(8, rng) : randInt(10, rng));
-  const digitCount = (opts) => (opts.easyRead ? 8 : 10);
 
   const SEPARATORS = { period: ".", hyphen: "-", space: " ", comma: ",", semicolon: ";" };
 
@@ -75,16 +72,16 @@
       out = parts.join(sep);
     } else {
       out = parts[0];
-      for (let i = 1; i < n; i++) out += digit(opts, rng) + parts[i];
+      for (let i = 1; i < n; i++) out += randInt(10, rng) + parts[i];
     }
-    if (opts.trailingDigit) out += digit(opts, rng);
+    if (opts.trailingDigit) out += randInt(10, rng);
     if (opts.trailingSymbol) out += SYMBOLS[randInt(SYMBOLS.length, rng)];
     return out;
   }
 
   function entropyBits(listSize, opts) {
     let bits = opts.count * Math.log2(listSize);
-    const d = Math.log2(digitCount(opts));
+    const d = Math.log2(10);
     if (opts.separator === "numbers") bits += (opts.count - 1) * d;
     if (opts.trailingDigit) bits += d;
     if (opts.trailingSymbol) bits += Math.log2(SYMBOLS.length);

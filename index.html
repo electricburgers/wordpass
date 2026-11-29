@@ -106,10 +106,6 @@
         <label for="symbol">Add a symbol at the end</label>
         <input id="symbol" type="checkbox" role="switch" class="switch">
       </div>
-      <div class="row">
-        <label for="easy">Easy to read (no 0 or 1)</label>
-        <input id="easy" type="checkbox" role="switch" class="switch">
-      </div>
 
       <div class="row">
         <label for="autocopy">Copy automatically on New</label>
@@ -160,8 +156,12 @@
     <details id="about" class="about">
       <summary>About</summary>
       <p><strong>wordpass</strong> – Random-word passphrase generator</p>
-      <p>v1.15.0 · <time datetime="2026-11-29T11:07:15-05:00">2026-11-29 11:07 EST</time></p>
+      <p>v1.16.0 · <time datetime="2026-11-29T11:14:38-05:00">2026-11-29 11:14 EST</time></p>
       <h2>What's new</h2>
+      <h3>v1.16.0</h3>
+      <ul>
+        <li>Removed the “Easy to read” option, which made passwords slightly weaker.</li>
+      </ul>
       <h3>v1.15.0</h3>
       <ul>
         <li>Estimated cost to crack, for generated passphrases and checked passwords.</li>
@@ -170,10 +170,6 @@
       <h3>v1.14.0</h3>
       <ul>
         <li>A Clear button in “Check a password” empties the field.</li>
-      </ul>
-      <h3>v1.13.0</h3>
-      <ul>
-        <li>Added this “What's new” list to About.</li>
       </ul>
       <p>Nothing leaves your browser. Passwords are made with <code>crypto.getRandomValues</code>, are never stored, and the app works offline once loaded. On iPhone or iPad, use Share → Add to Home Screen to install it.</p>
       <p>Presets are saved only on this device. Apple has no public link for opening Passwords. To get an “Open Passwords app” link, create a Shortcut named <code>Open Passwords</code> with the Open App action, then tap Enable below.</p>

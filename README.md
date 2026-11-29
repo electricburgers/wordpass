@@ -49,7 +49,7 @@ python3 -m http.server 8000
 
 ```sh
 node test.js                          # original checks
-node --test test/unit.test.js         # 27 unit tests
+node --test test/unit.test.js         # 26 unit tests
 node --test test/integration.test.js  # 39 browser tests
 ```
 

@@ -40,8 +40,8 @@ describe("wordpass in the browser", { timeout: 120000 }, () => {
     const p = await open({ fresh: true });
     const values = await p.evaluate(`["count", "list", "sep", "maxlen", "caps"].map((id) => document.getElementById(id).value)`);
     assert.deepStrictEqual(values, ["4", "large+fil", "numbers", "0", "1"]);
-    const checked = await p.evaluate(`["digit", "symbol", "easy", "autocopy"].map((id) => document.getElementById(id).checked)`);
-    assert.deepStrictEqual(checked, [true, true, false, true]);
+    const checked = await p.evaluate(`["digit", "symbol", "autocopy"].map((id) => document.getElementById(id).checked)`);
+    assert.deepStrictEqual(checked, [true, true, true]);
     assert.match(await password(p), /^[A-Za-z-]+(\d[A-Za-z-]+){3}\d[!@#$%&*?=+]$/);
     assert.deepStrictEqual(await p.evaluate("window.__clip"), []);
     await p.click("regen");
@@ -98,11 +98,11 @@ describe("wordpass in the browser", { timeout: 120000 }, () => {
     assert.strictEqual((await words(p, " ")).length, 7);
   });
 
-  test("number, symbol, and easy-read options apply together", async () => {
+  test("number and symbol options apply together", async () => {
     const p = await open();
     await p.set("sep", "numbers");
-    for (const id of ["digit", "symbol", "easy"]) await p.set(id, true);
-    assert.match(await password(p), /^[a-z-]+([2-9][a-z-]+){3}[2-9][!@#$%&*?=+]$/);
+    for (const id of ["digit", "symbol"]) await p.set(id, true);
+    assert.match(await password(p), /^[a-z-]+(\d[a-z-]+){3}\d[!@#$%&*?=+]$/);
   });
 
   test("changing the word list changes the entropy shown", async () => {

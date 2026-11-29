@@ -5,6 +5,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and th
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-11-29
+### Removed
+- The "Easy to read" option. Skipping 0 and 1 lowered the entropy of random digits. Random digits now always use 0-9, and saved settings and presets that had it on are still kept.
+
+### Changed
+- About's "What's new" list shows versions 1.16.0, 1.15.0 and 1.14.0.
+
 ## [1.15.0] - 2026-11-29
 ### Added
 - Estimated average cost to crack, with a fast hash (NTLM) and a slow hash (bcrypt cost 10), using November 2026 GPU speeds and rental prices. Generated passphrases are priced from their entropy.

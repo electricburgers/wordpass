@@ -16,7 +16,7 @@
   const defaults = {
     count: 4, separator: "numbers", trailingDigit: true,
     capsCount: 1, maxLen: 0, autoCopy: true,
-    list: "large+fil", trailingSymbol: true, easyRead: false,
+    list: "large+fil", trailingSymbol: true,
   };
   const colors = { Weak: "--weak", Fair: "--fair", Good: "--good", Strong: "--strong", Excellent: "--excellent" };
 
@@ -33,7 +33,6 @@
       autoCopy: !!o.autoCopy,
       list: LISTS.includes(o.list) ? o.list : defaults.list,
       trailingSymbol: !!o.trailingSymbol,
-      easyRead: !!o.easyRead,
     };
   }
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
@@ -110,7 +109,6 @@
     $("sep").value = opts.separator;
     $("list").value = opts.list;
     $("symbol").checked = opts.trailingSymbol;
-    $("easy").checked = opts.easyRead;
     selectPreset();
   }
 
@@ -159,7 +157,6 @@
   $("autocopy").addEventListener("change", (e) => change({ autoCopy: e.target.checked }, e.target));
   $("list").addEventListener("change", (e) => change({ list: e.target.value }, e.target));
   $("symbol").addEventListener("change", (e) => change({ trailingSymbol: e.target.checked }, e.target));
-  $("easy").addEventListener("change", (e) => change({ easyRead: e.target.checked }, e.target));
   $("sep").addEventListener("change", (e) => change({ separator: e.target.value }, e.target));
 
   $("preset").addEventListener("change", (e) => {

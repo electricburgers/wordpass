@@ -73,10 +73,6 @@ test("trailing digit and symbol are appended in that order", () => {
   assert.match(gen({ count: 3, trailingDigit: true, trailingSymbol: true }), /^aa\.aa\.aa\d[!@#$%&*?=+]$/);
 });
 
-test("easy-read mode never emits 0 or 1", () => {
-  for (let i = 0; i < 500; i++) assert.doesNotMatch(gen({ separator: "numbers", trailingDigit: true, easyRead: true }), /[01]/);
-});
-
 test("ALL CAPS applies to exactly the requested number of words", () => {
   for (let k = 0; k <= 15; k++) {
     assert.strictEqual(gen({ count: 15, capsCount: k, separator: "space" }).split(" ").filter((w) => w === "AA").length, k);
@@ -91,9 +87,8 @@ test("entropy of plain words is count times log2 of the pool size", () => {
   near(bits({}), 4 * Math.log2(7776));
 });
 
-test("entropy counts random digits, using 8 choices in easy-read mode", () => {
+test("entropy counts random digits", () => {
   near(bits({ separator: "numbers", trailingDigit: true }) - bits({}), 4 * Math.log2(10));
-  near(bits({ separator: "numbers", trailingDigit: true, easyRead: true }) - bits({}), 12);
 });
 
 test("entropy counts the symbol and random caps positions", () => {
