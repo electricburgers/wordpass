@@ -135,7 +135,8 @@
     const regenerate = Object.keys(patch).some((k) => k !== "autoCopy" && patch[k] !== opts[k]);
     const top = () => anchor.getBoundingClientRect().top;
     const before = anchor ? top() : 0;
-    const height = $("password").offsetHeight;
+    const heightNow = () => $("password").getBoundingClientRect().height;
+    const height = heightNow();
     Object.assign(opts, patch);
     write(KEY, opts);
     syncControls();
@@ -145,7 +146,7 @@
     if (!anchor) return;
     // The page can't scroll above its top, so hold the height until release instead.
     const short = before - top() - window.scrollY;
-    if (short > 0.5) $("password").style.minHeight = Math.min(height, $("password").offsetHeight + short) + "px";
+    if (short > 0.5) $("password").style.minHeight = Math.min(height, heightNow() + short) + "px";
     window.scrollBy({ top: top() - before, behavior: "instant" });
   }
   for (const id of ["count", "caps"]) $(id).addEventListener("change", () => ($("password").style.minHeight = ""));
@@ -358,7 +359,7 @@
   if (window.IntersectionObserver) {
     new IntersectionObserver((entries) => {
       const last = entries[entries.length - 1];
-      $("mini").hidden = last.isIntersecting || last.boundingClientRect.top >= 0;
+      $("mini").classList.toggle("show", !last.isIntersecting && last.boundingClientRect.top < 0);
     }).observe(document.querySelector(".output-wrap"));
   }
   // iOS Safari applies :active styles only when a touch listener exists.

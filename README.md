@@ -18,7 +18,8 @@ See [plan.md](plan.md) for the design and [CHANGELOG.md](CHANGELOG.md) for relea
 - One-tap copy: tap the password or the Copy button, then paste into Apple Passwords or any app
 - Strength meter based on entropy in bits
 - One-click copy
-- Light, dark, or system theme
+- Light, dark, or system theme, switched from the top right
+- The main options stay on screen; the rest are under "More options"
 - Large type view: each character shown big with its position number, for typing into another machine
 - Check an existing password: character count, an upper-bound entropy estimate, a length-only estimate with cost to crack, and Large type view
 - 100% client-side: nothing is sent, stored, or logged
@@ -51,7 +52,7 @@ python3 -m http.server 8000
 ```sh
 node test.js                          # original checks
 node --test test/unit.test.js         # 26 unit tests
-node --test test/integration.test.js  # 41 browser tests
+node --test test/integration.test.js  # 43 browser tests
 ```
 
 The browser tests need Node 22 or later and Chromium or Google Chrome (set `CHROME_PATH` if it isn't found). They use no dependencies and don't touch your system clipboard.

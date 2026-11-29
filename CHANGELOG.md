@@ -5,6 +5,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and th
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-11-29
+### Added
+- The compact password bar slides in when you scroll down and slides out when you scroll back up. It doesn't animate if your device asks for reduced motion.
+
+### Changed
+- New layout: the password is on top at every screen size. Number of words, Separator and Random ALL CAPS words sit below it, in three columns on wider screens. The other options and presets are under "More options", grouped as Words, Ending, and Behavior and presets.
+- The compact password bar now also appears on wide screens and landscape phones, since the password no longer stays pinned there.
+- The theme setting is now a three-way Light, System and Dark switch in the top right, next to a visible "wordpass" title.
+- Removed the outer card and the box around the password, so the app uses the whole page. The light theme's page background is now white.
+- About's "What's new" list shows versions 1.18.0, 1.17.0 and 1.16.0.
+
 ## [1.17.0] - 2026-11-29
 ### Added
 - A Theme setting: System (the default, which follows the device), Light or Dark. It's saved on this device and isn't part of presets. Changing it keeps the current password.

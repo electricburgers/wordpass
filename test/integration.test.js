@@ -113,7 +113,7 @@ describe("wordpass in the browser", { timeout: 120000 }, () => {
 
   const scheme = (p, value) => p.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value }] });
   const shown = `[document.documentElement.dataset.theme, getComputedStyle(document.documentElement).colorScheme, getComputedStyle(document.body).backgroundColor]`;
-  const LIGHT = ["light", "light", "rgb(243, 244, 246)"];
+  const LIGHT = ["light", "light", "rgb(255, 255, 255)"];
   const DARK = ["dark", "dark", "rgb(11, 15, 23)"];
   const pick = (p, theme) => p.evaluate(`document.querySelector('input[name="theme"][value="${theme}"]').click()`);
   const picked = (p) => p.evaluate(`document.querySelector('input[name="theme"]:checked').value`);
@@ -253,30 +253,58 @@ describe("wordpass in the browser", { timeout: 120000 }, () => {
   test("the compact bar appears only after the result scrolls away", async () => {
     const p = await open();
     await phone(p, 390, 600);
-    const hidden = `document.getElementById("mini").hidden`;
-    assert.strictEqual(await p.evaluate(hidden), true);
+    const visibility = `getComputedStyle(document.getElementById("mini")).visibility`;
+    const hidden = `${visibility} === "hidden"`;
+    const duration = `getComputedStyle(document.getElementById("mini")).transitionDuration`;
+    assert.strictEqual(await p.evaluate(visibility), "hidden");
     await p.evaluate("window.scrollTo(0, document.body.scrollHeight)");
-    await p.waitFor(`!${hidden}`);
+    await p.waitFor(`${visibility} === "visible" && document.getElementById("mini").getBoundingClientRect().top === 0`);
+    assert.match(await p.evaluate(duration), /0\.3s/);
     await p.click("mini-regen");
     assert.strictEqual(await p.text("mini-password"), await password(p));
     await p.evaluate("window.scrollTo(0, 0)");
+    // Still visible while it slides out, then hidden once it is off screen.
+    await p.waitFor(`!document.getElementById("mini").classList.contains("show")`);
+    assert.strictEqual(await p.evaluate(visibility), "visible");
     await p.waitFor(hidden);
+    assert(await p.evaluate(`document.getElementById("mini").getBoundingClientRect().bottom < 0`));
+    await p.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+    assert.strictEqual(await p.evaluate(duration), "0s");
+  });
+
+  test("each slider shows its value beside it", async () => {
+    const p = await open();
+    for (const id of ["count", "caps"]) {
+      assert(await p.evaluate(`(() => { const a = document.getElementById("${id}").getBoundingClientRect(), b = document.getElementById("${id}-out").getBoundingClientRect(); return b.left >= a.right && b.top < a.bottom && b.bottom > a.top; })()`), id);
+    }
   });
 
   test("touch controls are at least 44px tall", async () => {
     const p = await open();
     await phone(p, 390, 844);
+    await p.evaluate(`document.getElementById("more").open = true`);
     await p.click("preset-save");
     const small = await p.evaluate(`Array.from(document.querySelectorAll("button, select, input, summary"))
       .map((e) => [e.id || e.textContent, e.getBoundingClientRect().height]).filter(([, h]) => h > 0 && h < 43.9)`);
     assert.deepStrictEqual(small, []);
   });
 
-  test("a landscape phone shows two columns without sideways scrolling", async () => {
+  test("the main options sit in three columns when wide and one on a phone", async () => {
     const p = await open();
-    await phone(p, 844, 390);
-    assert.strictEqual(await p.evaluate(`getComputedStyle(document.querySelector(".layout")).gridTemplateColumns.split(" ").length`), 2);
-    assert.strictEqual(await p.evaluate("document.documentElement.scrollWidth <= innerWidth"), true);
+    for (const [width, height, columns] of [[1280, 800, 3], [844, 390, 3], [390, 844, 1]]) {
+      await phone(p, width, height);
+      assert.strictEqual(await p.evaluate(`getComputedStyle(document.querySelector(".essentials")).gridTemplateColumns.split(" ").length`), columns, width + "px");
+      await p.evaluate(`document.getElementById("more").open = true`);
+      assert.strictEqual(await p.evaluate("document.documentElement.scrollWidth <= innerWidth"), true, width + "px");
+    }
+  });
+
+  test("only the main options show until More options is opened", async () => {
+    const p = await open();
+    const visible = () => p.evaluate(`["count", "sep", "caps", "list", "maxlen", "digit", "symbol", "autocopy", "preset"].filter((id) => document.getElementById(id).checkVisibility())`);
+    assert.deepStrictEqual(await visible(), ["count", "sep", "caps"]);
+    await p.evaluate(`document.querySelector("#more summary").click()`);
+    assert.strictEqual((await visible()).length, 9);
   });
 
   test("Large type keeps the screen awake only while open", async () => {
